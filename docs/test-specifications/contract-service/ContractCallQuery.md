@@ -49,39 +49,18 @@ https://docs.hedera.com/reference/rest-api
 
 ### Output Parameters
 
-| Parameter Name      | Type   | Description/Notes                                                                |
-|---------------------|--------|----------------------------------------------------------------------------------|
-| contractId          | string | The smart contract instance whose function was called.                           |
-| bytes               | string | The raw bytes of the result (hex string).                                        |
-| string              | string | The result decoded as a string (if applicable).                                  |
-| bool                | bool   | The result decoded as a boolean (if applicable).                                 |
-| int8                | string | The result decoded as an int8 (if applicable).                                   |
-| uint8               | string | The result decoded as a uint8 (if applicable).                                   |
-| int16               | string | The result decoded as an int16 (if applicable).                                  |
-| uint16              | string | The result decoded as a uint16 (if applicable).                                  |
-| int24               | string | The result decoded as an int24 (if applicable).                                  |
-| uint24              | string | The result decoded as a uint24 (if applicable).                                  |
-| int32               | string | The result decoded as an int32 (if applicable).                                  |
-| uint32              | string | The result decoded as a uint32 (if applicable).                                  |
-| int40               | string | The result decoded as an int40 (if applicable).                                  |
-| uint40              | string | The result decoded as a uint40 (if applicable).                                  |
-| int48               | string | The result decoded as an int48 (if applicable).                                  |
-| uint48              | string | The result decoded as a uint48 (if applicable).                                  |
-| int56               | string | The result decoded as an int56 (if applicable).                                  |
-| uint56              | string | The result decoded as a uint56 (if applicable).                                  |
-| int64               | string | The result decoded as an int64 (if applicable).                                  |
-| uint64              | string | The result decoded as a uint64 (if applicable).                                  |
-| int256              | string | The result decoded as an int256 (if applicable).                                 |
-| uint256             | string | The result decoded as a uint256 (if applicable).                                 |
-| address             | string | The result decoded as an address (if applicable).                                |
-| bytes32             | string | The result decoded as bytes32 (if applicable).                                   |
-| gasUsed             | string | The amount of gas used to execute the function.                                  |
-| errorMessage        | string | Message in case there was an error during smart contract execution.              |
-| bloom               | string | Bloom filter for record.                                                         |
-| gas                 | string | The amount of gas available for the call (the gas limit).                        |
-| amount              | string | Number of tinybars sent (the function must be payable if this is nonzero).       |
-| functionParameters  | string | The parameters passed into the contract call.                                    |
-| senderAccountId     | string | The account that is the "sender".                                                |
+| Parameter Name  | Type   | Description/Notes                                                                                                                                      |
+|-----------------|--------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
+| contractId      | string | The smart contract instance whose function was called (e.g., `"0.0.1234"`).                                                                            |
+| bytes           | string | Canonical raw bytes of the result as a `0x`-prefixed hex string. The TCK driver decodes ABI return values from `bytes` and falls back to `rawResult`.  |
+| rawResult       | string | Compatibility fallback for the raw result bytes as an unprefixed hex string (returned by JS and Java adapters when `bytes` is not provided).           |
+| errorMessage    | string | Optional/nullable message in case there was an error during smart contract execution (omitted by JS or `null` in Java when empty).                     |
+| gasUsed         | string | The amount of gas used to execute the function (string-encoded `int64`; Java currently serializes as JSON `number`).                                   |
+| gas             | string | The amount of gas available for the call (the gas limit; string-encoded `int64`, Java currently serializes as JSON `number`, JS defaults to `"-1"` when unset). |
+| hbarAmount      | string | Optional/nullable HBAR amount sent (tinybar numeric string in JS, defaulting to `"-1"` when unset; `Hbar.toString()` formatted string in Java).         |
+| senderAccountId | string | Optional/nullable account ID of the `"sender"` (omitted by JS or `null` in Java when unset).                                                           |
+
+> **Note:** Return values (strings, booleans, integers, addresses, bytes, arrays, and tuples) are ABI-decoded by the TCK test driver from `bytes` (with `rawResult` fallback) rather than returned as pre-decoded fields by the SDK adapters. Additional response fields (`evmAddress`, `logs`, `signerNonce`, and `bloom`) have cross-SDK type or presence discrepancies (and `hiero-sdk-go` does not yet implement `contractCallQuery`); they are omitted from the normative table pending cross-SDK contract alignment.
 
 ## Properties
 
@@ -120,27 +99,27 @@ https://docs.hedera.com/reference/rest-api
 
 ### **Return Values - String:**
 
-- Test string return values from contract functions
+- Test string return values decoded from `bytes` (or `rawResult` fallback)
 
-| Test no | Name                                    | Input                                | Expected response                                              | Implemented (Y/N) |
-|---------|-----------------------------------------|--------------------------------------|----------------------------------------------------------------|-------------------|
-| 1       | Returns string value correctly          | functionName=getMessage              | Returns string="Hello from Hedera"                             | Y                 |
-| 2       | Returns concatenated string value       | functionName=concatenateStrings      | Returns concatenated string result                             | Y                 |
-| 3       | Returns empty string when expected      | functionName=getMessage (empty init) | Returns string=""                                              | Y                 |
+| Test no | Name                                    | Input                                | Expected response                                                      | Implemented (Y/N) |
+|---------|-----------------------------------------|--------------------------------------|------------------------------------------------------------------------|-------------------|
+| 1       | Returns string value correctly          | functionName=getMessage              | ABI-decoded string from bytes/rawResult equals "Hello from Hedera"     | Y                 |
+| 2       | Returns concatenated string value       | functionName=concatenateStrings      | ABI-decoded string from bytes/rawResult equals concatenated string     | Y                 |
+| 3       | Returns empty string when expected      | functionName=getMessage (empty init) | ABI-decoded string from bytes/rawResult equals ""                      | Y                 |
 
 ### **Return Values - Boolean:**
 
-- Test boolean return values from contract functions
+- Test boolean return values decoded from `bytes` (or `rawResult` fallback)
 
-| Test no | Name                            | Input                   | Expected response                    | Implemented (Y/N) |
-|---------|---------------------------------|-------------------------|--------------------------------------|-------------------|
-| 1       | Returns true boolean value      | functionName=getTrue    | Returns bool=true                    | Y                 |
-| 2       | Returns false boolean value     | functionName=getFalse   | Returns bool=false                   | Y                 |
-| 3       | Returns stored boolean value    | functionName=getBool    | Returns boolean value                | Y                 |
+| Test no | Name                            | Input                   | Expected response                                         | Implemented (Y/N) |
+|---------|---------------------------------|-------------------------|-----------------------------------------------------------|-------------------|
+| 1       | Returns true boolean value      | functionName=getTrue    | ABI-decoded bool from bytes/rawResult equals true         | Y                 |
+| 2       | Returns false boolean value     | functionName=getFalse   | ABI-decoded bool from bytes/rawResult equals false        | Y                 |
+| 3       | Returns stored boolean value    | functionName=getBool    | ABI-decoded bool from bytes/rawResult is a boolean        | Y                 |
 
 ### **Return Values - Integers:**
 
-- Test various integer type return values from contract functions
+- Test various integer type return values decoded from `bytes` (or `rawResult` fallback)
 
 | Test no | Name                                          | Input                         | Expected response                        | Implemented (Y/N) |
 |---------|-----------------------------------------------|-------------------------------|------------------------------------------|-------------------|
@@ -166,7 +145,7 @@ https://docs.hedera.com/reference/rest-api
 
 ### **Return Values - Address:**
 
-- Test address return values from contract functions
+- Test address return values decoded from `bytes` (or `rawResult` fallback)
 
 | Test no | Name                      | Input                           | Expected response                                | Implemented (Y/N) |
 |---------|---------------------------|---------------------------------|--------------------------------------------------|-------------------|
@@ -175,7 +154,7 @@ https://docs.hedera.com/reference/rest-api
 
 ### **Return Values - Bytes:**
 
-- Test bytes return values from contract functions
+- Test bytes return values decoded from `bytes` (or `rawResult` fallback)
 
 | Test no | Name                          | Input                           | Expected response                      | Implemented (Y/N) |
 |---------|-------------------------------|---------------------------------|----------------------------------------|-------------------|
@@ -233,10 +212,10 @@ https://docs.hedera.com/reference/rest-api
 
 - Test sender account ID parameter
 
-| Test no | Name                                               | Input                                    | Expected response                    | Implemented (Y/N) |
-|---------|----------------------------------------------------|------------------------------------------|--------------------------------------|-------------------|
-| 1       | Executes query with explicit sender account ID     | senderAccountId=<OPERATOR_ID>            | Query succeeds with sender address   | Y                 |
-| 2       | Executes query without explicit sender account ID  |                                          | Query succeeds with default sender   | Y                 |
+| Test no | Name                                               | Input                                    | Expected response                                | Implemented (Y/N) |
+|---------|----------------------------------------------------|------------------------------------------|--------------------------------------------------|-------------------|
+| 1       | Executes query with explicit sender account ID     | senderAccountId=<OPERATOR_ID>            | Query succeeds with ABI-decoded sender address   | Y                 |
+| 2       | Executes query without explicit sender account ID  |                                          | Query succeeds with ABI-decoded default sender address | Y           |
 
 ### **Contract ID Field:**
 
@@ -248,10 +227,10 @@ https://docs.hedera.com/reference/rest-api
 
 ### **Bytes Field:**
 
-- Test bytes field in response
+- Test bytes field (and `rawResult` compatibility fallback) in response
 
-| Test no | Name                                  | Input                        | Expected response                          | Implemented (Y/N) |
-|---------|---------------------------------------|------------------------------|--------------------------------------------|-------------------|
-| 1       | Response contains bytes field         | functionName=getMessage      | Returns bytes as hex string                | Y                 |
-| 2       | Bytes field contains valid hex data   | functionName=getUint256      | Returns bytes matching 0x[a-fA-F0-9]+      | Y                 |
+| Test no | Name                                  | Input                        | Expected response                                                      | Implemented (Y/N) |
+|---------|---------------------------------------|------------------------------|------------------------------------------------------------------------|-------------------|
+| 1       | Response contains bytes field         | functionName=getMessage      | Returns bytes (or rawResult fallback) as hex string                    | Y                 |
+| 2       | Bytes field contains valid hex data   | functionName=getUint256      | Returns bytes (or rawResult fallback) matching `^(0x)?[a-fA-F0-9]+$`   | Y                 |
 
