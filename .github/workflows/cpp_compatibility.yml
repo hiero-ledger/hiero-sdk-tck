@@ -122,7 +122,7 @@ jobs:
         run: mkdir -p "${{ github.workspace }}/b/vcpkg_cache"
 
       - name: Install CMake & Ninja
-        uses: step-security/get-cmake@4bba5789a4c8075d846ebea45fc0c42516607c1f # v4.4.2
+        uses: step-security/get-cmake@de0e079b7e10fe4c22e28578d320dfc40ce3b7e5 # v4.5.1
         with:
           useCloudCache: true
 
