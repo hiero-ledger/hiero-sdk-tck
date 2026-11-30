@@ -169,6 +169,6 @@ jobs:
             assert.equal(require('long'), createRequire(sdk)('long'), 'TCK and SDK must share Long');
             console.log(`TCK SDK: ${sdk}`);
             NODE
-            exec npm run start
+            exec ./node_modules/.bin/ts-node server.ts
           test-matrix: ${{ inputs.test-matrix }}
           artifact-name: ${{ inputs.artifact-name || 'tck-report-js' }}

@@ -392,14 +392,13 @@ example is:
     server-working-directory: tck
     server-command: |
       npm install --no-save .. ../node_modules/long
-      exec npm run start
+      exec ./node_modules/.bin/ts-node server.ts
 ```
 
 `server-command` is a trusted workflow shell command, run with Bash and inherited
-workflow environment. It must keep the server in the foreground and its child
-processes in the same process group, so the action can stop them. A separately
-managed container/server can still be started by the caller with this input left
-empty. The command's working directory must be inside the workflow workspace.
+workflow environment. It must exit when the server exits. Keep the server in the
+foreground and its children in the same process group so the action can stop
+them. Leave the input empty to start the server in the calling workflow. The command's working directory must be inside the workflow workspace.
 The action saves the server log as `<artifact-name>-server-log` and terminates its
 managed process group on success, failure or cancellation.
 
