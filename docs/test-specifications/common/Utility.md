@@ -25,6 +25,7 @@ Method used to establish communication and initialize a TCK server with fee-paye
 | nodeIp             | string | optional          | Required for a custom network. The IP of the local consensus node                 |
 | nodeAccountId      | string | optional          | Required for a custom network. The account ID for the local node                  |
 | mirrorNetworkIp    | string | optional          | Required for a custom network. The IP for the local mirror node                   |
+| mirrorNodeRestUrl  | string | optional          | Absolute mirror node REST base URL, e.g. `http://127.0.0.1:43123/api/v1`. When set, every mirror REST call the client makes goes to this URL as given, on any network, with no per-endpoint port mapping and no scheme guessing. The TCK only sets it to point a client at a test fixture (see [Mirror Node HTTP Transport](../mirror-node/MirrorNodeHttpTransport.md)). |
 
 #### Output Parameters
 
