@@ -1038,8 +1038,13 @@ describe("ContractCallQuery", function () {
         senderAccountId: process.env.OPERATOR_ACCOUNT_ID as string,
       });
 
+      const result = abiCoder.decode(
+        ["address"],
+        getContractCallResultHex(response),
+      )[0];
       expect(response).to.not.be.null;
-      expect(response.address).to.not.be.null;
+      expect(result).to.not.be.null;
+      expect(result).to.match(/^0x[a-fA-F0-9]{40}$/);
     });
 
     it("(#2) Executes query without explicit sender account ID", async function () {
@@ -1050,8 +1055,13 @@ describe("ContractCallQuery", function () {
         new ContractFunctionParameters()._build("getSenderAddress"),
       );
 
+      const result = abiCoder.decode(
+        ["address"],
+        getContractCallResultHex(response),
+      )[0];
       expect(response).to.not.be.null;
-      expect(response.address).to.not.be.null;
+      expect(result).to.not.be.null;
+      expect(result).to.match(/^0x[a-fA-F0-9]{40}$/);
     });
   });
 
