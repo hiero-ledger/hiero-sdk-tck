@@ -69,7 +69,7 @@ Method used to establish communication and initialize a TCK server with fee-paye
 
 #### Description
 
-Method used to change the fee-payer of a session's existing client without recreating it. The TCK server MUST replace the operator of the client that `setup` created for the session and MUST NOT change the client's network configuration. Requests sent later in the same session are paid for and signed by the new operator, until `setOperator` or `setup` is called again.
+Method used to change the fee-payer of a session's existing client without recreating it. The TCK server MUST replace the operator of the client that `setup` created for the session and MUST NOT change the client's network configuration. Later transactions in the same session that use the client's operator are paid for and signed by the new operator, until `setOperator` or `setup` is called again.
 
 The session is identified by the `sessionId` parameter that the TCK adds to every request. If `setup` has not been called for the session, or the session was closed with `reset`, there is no client to update. In that case the TCK server MUST NOT create a client, and MUST respond with an internal error (`-32603`) instead of a result.
 
@@ -77,7 +77,7 @@ The session is identified by the `sessionId` parameter that the TCK adds to ever
 
 | Parameter Name     | Type   | Required/Optional | Description/Notes                                                                     |
 |--------------------|--------|-------------------|---------------------------------------------------------------------------------------|
-| operatorAccountId  | string | required          | The ID of the account to pay for all subsequent requests in the session               |
+| operatorAccountId  | string | required          | The ID of the account to pay for subsequent transactions in the session               |
 | operatorPrivateKey | string | required          | The private key of the new fee-payer account in DER-encoded hex string representation |
 
 #### Output Parameters
