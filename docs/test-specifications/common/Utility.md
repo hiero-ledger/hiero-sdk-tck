@@ -65,6 +65,74 @@ Method used to establish communication and initialize a TCK server with fee-paye
 
 ---
 
+### `setOperator`
+
+#### Description
+
+Method used to change the fee-payer of a session's existing client without recreating it. The TCK server MUST replace the operator of the client that `setup` created for the session and MUST NOT change the client's network configuration. Later transactions in the same session that use the client's operator are paid for and signed by the new operator, until `setOperator` or `setup` is called again.
+
+The session is identified by the `sessionId` parameter that the TCK adds to every request. If `setup` has not been called for the session, or the session was closed with `reset`, there is no client to update. In that case the TCK server MUST NOT create a client, and MUST respond with an internal error (`-32603`) instead of a result.
+
+#### Input Parameters
+
+| Parameter Name     | Type   | Required/Optional | Description/Notes                                                                     |
+|--------------------|--------|-------------------|---------------------------------------------------------------------------------------|
+| operatorAccountId  | string | required          | The ID of the account to pay for subsequent transactions in the session               |
+| operatorPrivateKey | string | required          | The private key of the new fee-payer account in DER-encoded hex string representation |
+
+#### Output Parameters
+
+| Parameter Name | Type   | Description/Notes                                                         |
+|----------------|--------|---------------------------------------------------------------------------|
+| message        | string | Optional. Informational message about the execution of the method         |
+| status         | string | The status/result of the execution. `SUCCESS` if the operator was updated |
+
+#### JSON Request Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 64329,
+  "method": "setOperator",
+  "params": {
+    "operatorAccountId": "0.0.1234",
+    "operatorPrivateKey": "302e020100300506032b65700422042091f37373fe8b38bd4495e489ae7cb50c28909970231b906b6322a984e582f6af"
+  }
+}
+```
+
+#### JSON Response Example
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 64329,
+  "result": {
+    "status": "SUCCESS"
+  }
+}
+```
+
+#### JSON Error Response Example
+
+*`setOperator` sent for a session that has not been set up*
+
+```json
+{
+  "jsonrpc": "2.0",
+  "id": 64329,
+  "error": {
+    "code": -32603,
+    "message": "Internal error",
+    "data": {
+      "message": "Client not set up for session: TopicMessageSubmitTransaction"
+    }
+  }
+}
+```
+
+---
+
 ### `reset`
 
 #### Description
