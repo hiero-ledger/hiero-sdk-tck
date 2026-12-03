@@ -203,6 +203,19 @@ describe("AccountAllowanceApproveTransaction", function () {
     });
 
     it("(#8) Approves a 0 hbar allowance to a spender account from a owner account", async function () {
+      // The mirror node does not list zero allowances, so an empty result on
+      // its own cannot tell a processed approval from one the mirror node has
+      // not seen yet. Grant a non-zero allowance first and wait for the zero
+      // approval to remove it.
+      await JSONRPCRequest(
+        this,
+        "approveAllowance",
+        createHbarAllowanceParams({ amount: "10" }),
+      );
+      await retryOnError(async () =>
+        verifyHbarAllowance(ownerAccountId, spenderAccountId, "10"),
+      );
+
       const amount = "0";
       await JSONRPCRequest(
         this,
@@ -210,10 +223,11 @@ describe("AccountAllowanceApproveTransaction", function () {
         createHbarAllowanceParams({ amount }),
       );
 
-      // No real good way to confirm this, since an allowance of zero doesn't show up in the allowance information from mirror node, but also unsure about how long it would take to go through consensus and be confirmed.
       await retryOnError(async () => {
-        const mirrorNodeInfo =
-          await mirrorNodeClient.getHbarAllowances(spenderAccountId);
+        const mirrorNodeInfo = await mirrorNodeClient.getHbarAllowances(
+          ownerAccountId,
+          spenderAccountId,
+        );
         expect(mirrorNodeInfo.allowances?.length).to.equal(0);
       });
     });
@@ -460,6 +474,19 @@ describe("AccountAllowanceApproveTransaction", function () {
     });
 
     it("(#8) Approves a 0 token allowance to a spender account from a owner account", async function () {
+      // The mirror node does not list zero allowances, so an empty result on
+      // its own cannot tell a processed approval from one the mirror node has
+      // not seen yet. Grant a non-zero allowance first and wait for the zero
+      // approval to remove it.
+      await JSONRPCRequest(
+        this,
+        "approveAllowance",
+        createTokenAllowanceParams({ amount: "10" }),
+      );
+      await retryOnError(async () =>
+        verifyTokenAllowance(ownerAccountId, spenderAccountId, tokenId, "10"),
+      );
+
       const amount = "0";
       await JSONRPCRequest(
         this,
@@ -467,10 +494,12 @@ describe("AccountAllowanceApproveTransaction", function () {
         createTokenAllowanceParams({ amount }),
       );
 
-      // No real good way to confirm this, since an allowance of zero doesn't show up in the allowance information from mirror node, but also unsure about how long it would take to go through consensus and be confirmed.
       await retryOnError(async () => {
-        const mirrorNodeInfo =
-          await mirrorNodeClient.getTokenAllowances(spenderAccountId);
+        const mirrorNodeInfo = await mirrorNodeClient.getTokenAllowances(
+          ownerAccountId,
+          spenderAccountId,
+          tokenId,
+        );
         expect(mirrorNodeInfo.allowances?.length).to.equal(0);
       });
     });
@@ -1268,6 +1297,20 @@ describe("AccountAllowanceApproveTransaction", function () {
         }),
       );
 
+      // Confirm the first allowance landed, so the check below that the old
+      // spender lost it cannot pass just because it was never granted.
+      for (const serialNumber of serialNumbers) {
+        await retryOnError(async () =>
+          verifyNftAllowance(
+            true,
+            ownerAccountId,
+            spenderAccountId,
+            tokenId,
+            serialNumber,
+          ),
+        );
+      }
+
       await JSONRPCRequest(
         this,
         "approveAllowance",
@@ -1289,11 +1332,20 @@ describe("AccountAllowanceApproveTransaction", function () {
         );
       }
 
-      await retryOnError(async () => {
-        const mirrorNodeInfo =
-          await mirrorNodeClient.getNftAllowances(spenderAccountId);
-        expect(mirrorNodeInfo.allowances?.length).to.equal(0);
-      });
+      // Serial allowances are recorded on each NFT, not in the
+      // /allowances/nfts listing, which only returns approved-for-all
+      // allowances. Check the NFTs for the old spender instead.
+      for (const serialNumber of serialNumbers) {
+        await retryOnError(async () =>
+          verifyNftAllowance(
+            false,
+            ownerAccountId,
+            spenderAccountId,
+            tokenId,
+            serialNumber,
+          ),
+        );
+      }
     });
 
     it("(#19) Approves an NFT allowance to a spender account from an owner account with a token frozen on the owner account", async function () {
