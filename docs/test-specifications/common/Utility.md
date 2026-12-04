@@ -14,7 +14,7 @@ The JSON RPC methods mentioned in this file describe additional methods that sho
 
 #### Description
 
-Method used to establish communication and initialize a TCK server with fee-payer information, as well as optional network information depending on the network setup being used to test. If the TCK server only receives `operatorAccountId` and `operatorPrivateKey` parameters, it will assume that a testnet connection should be established. Other network parameters imply a custom/local network setup.
+Method used to establish communication and initialize a TCK server with fee-payer information, as well as optional network information depending on the network setup being used to test. If the TCK server only receives `operatorAccountId` and `operatorPrivateKey` parameters, it will assume that a testnet connection should be established. The `nodeIp`, `nodeAccountId` and `mirrorNetworkIp` parameters imply a custom/local network setup. `mirrorNodeRestUrl` does not select a network: it only changes where mirror node REST calls go, on testnet or a custom network, and leaves consensus and mirror node gRPC routing unchanged.
 
 #### Input Parameters
 

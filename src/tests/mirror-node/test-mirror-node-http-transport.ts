@@ -35,8 +35,12 @@ describe("MirrorNodeHttpTransport", function () {
   });
 
   after(async function () {
-    await JSONRPCRequest(this, "reset", {});
-    await mirror.stop();
+    try {
+      await JSONRPCRequest(this, "reset", {});
+    } finally {
+      // `mirror` is unset if the fixture failed to start in `before`.
+      await mirror?.stop();
+    }
   });
 
   beforeEach(function () {
@@ -78,10 +82,9 @@ describe("MirrorNodeHttpTransport", function () {
 
       assertRoutedToMock();
       expect(response.hbars).to.equal("4200");
-      expect(mirror.requests.map((request) => request.path)).to.deep.equal([
-        BALANCES_PATH,
-        BALANCES_PATH,
-      ]);
+      expect(
+        mirror.requests.map((request) => `${request.method} ${request.path}`),
+      ).to.deep.equal([`GET ${BALANCES_PATH}`, `GET ${BALANCES_PATH}`]);
 
       // Computed backoff before the first retry is at most 250 ms with the
       // default policy, so a wait of about 2 s can only come from the header.
