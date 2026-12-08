@@ -1,10 +1,11 @@
 import { proto } from "@hashgraph/proto";
-import { PublicKey } from "@hashgraph/sdk";
+import { PrivateKey, PublicKey } from "@hashgraph/sdk";
 
 import consensusInfoClient from "@services/ConsensusInfoClient";
 import { JSONRPCRequest } from "@services/Client";
 
 import { keyTypeConvertFunctions } from "@constants/key-type";
+import type { ScheduleSignature } from "@models/mirror-node-models/ScheduleSignature";
 
 /**
  * Retrieves the encoded hexadecimal representation of a specified dynamic key
@@ -127,4 +128,41 @@ export const generateEvmAddress = async (
       fromKey,
     })
   ).key;
+};
+
+/**
+ * Resolves a DER/raw public key or DER private key string into a PublicKey.
+ */
+export const resolvePublicKey = (keyString: string): PublicKey => {
+  try {
+    return PublicKey.fromString(keyString);
+  } catch {
+    return PrivateKey.fromStringDer(keyString).publicKey;
+  }
+};
+
+/**
+ * Checks whether any Mirror Node schedule signature matches the signer's
+ * raw public key via its base64-encoded public_key_prefix.
+ */
+export const hasScheduleSignaturePrefix = (
+  signatures: ScheduleSignature[] | undefined,
+  signerKey: string,
+): boolean => {
+  if (!signatures?.length) {
+    return false;
+  }
+
+  const rawPublicKey = Buffer.from(resolvePublicKey(signerKey).toBytesRaw());
+  return signatures.some((sig) => {
+    if (!sig.public_key_prefix) {
+      return false;
+    }
+    const prefix = Buffer.from(sig.public_key_prefix, "base64");
+    return (
+      prefix.length > 0 &&
+      prefix.length <= rawPublicKey.length &&
+      rawPublicKey.subarray(0, prefix.length).equals(prefix)
+    );
+  });
 };
