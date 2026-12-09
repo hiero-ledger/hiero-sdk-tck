@@ -1,0 +1,362 @@
+{
+  "formatVersion": 1,
+  "provenance": {
+    "kind": "synthetic",
+    "referenceSdkCommit": "8904ffdf31f34cef5e65f7a333fe9b65f1e2d1d8"
+  },
+  "cases": [
+    {
+      "id": "M01",
+      "method": "getMirrorNodeClprChannel",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "http": {
+        "method": "GET",
+        "target": "/api/v1/clpr/channels?channel.id=eq:0x1111111111111111111111111111111111111111111111111111111111111111",
+        "response": {
+          "status": 200,
+          "body": {
+            "channels": [
+              {
+                "channel_id": "0x1111111111111111111111111111111111111111111111111111111111111111",
+                "chain_id": "eip155:1",
+                "status": "ACTIVE",
+                "verifier_contract_id": "1.2.456",
+                "verifier_fingerprint": "0x3333333333333333333333333333333333333333333333333333333333333333",
+                "trust_anchor_id": "0x4444444444444444444444444444444444444444444444444444444444444444",
+                "next_message_id": "18446744073709551615",
+                "acked_message_id": "9007199254740993",
+                "received_message_id": 0,
+                "created_timestamp": "1726874200.000000001",
+                "timestamp": {
+                  "from": "1726874345.123456789",
+                  "to": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "channelId": "1111111111111111111111111111111111111111111111111111111111111111",
+          "chainId": "eip155:1",
+          "status": "ACTIVE",
+          "verifierContractId": "1.2.456",
+          "verifierFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
+          "trustAnchorId": "4444444444444444444444444444444444444444444444444444444444444444",
+          "nextMessageId": "18446744073709551615",
+          "ackedMessageId": "9007199254740993",
+          "receivedMessageId": "0",
+          "createdTimestamp": "1726874200.000000001",
+          "modifiedTimestamp": "1726874345.123456789"
+        }
+      }
+    },
+    {
+      "id": "M02",
+      "method": "getMirrorNodeClprConnector",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111",
+        "connectorId": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "http": {
+        "method": "GET",
+        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=eq:0x2222222222222222222222222222222222222222222222222222222222222222&status=eq:ACTIVE",
+        "response": {
+          "status": 200,
+          "body": {
+            "connectors": [
+              {
+                "channel_id": "0x1111111111111111111111111111111111111111111111111111111111111111",
+                "connector_id": "0x2222222222222222222222222222222222222222222222222222222222222222",
+                "connector_contract_id": "1.2.789",
+                "admin_key": {
+                  "_type": "ProtobufEncoded",
+                  "key": "2a28080112240a221220d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+                },
+                "locked_stake": "9223372036854775807",
+                "in_flight_message_count": "18446744073709551615",
+                "slash_count": 0,
+                "created_timestamp": "1726874345.123456789",
+                "status": "ACTIVE"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "connectorId": "2222222222222222222222222222222222222222222222222222222222222222",
+          "channelId": "1111111111111111111111111111111111111111111111111111111111111111",
+          "connectorContractId": "1.2.789",
+          "adminKey": {
+            "_type": "ProtobufEncoded",
+            "key": "2a28080112240a221220d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+          },
+          "lockedStake": "9223372036854775807",
+          "inFlightMessageCount": "18446744073709551615",
+          "slashCount": "0",
+          "createdTimestamp": "1726874345.123456789"
+        }
+      }
+    },
+    {
+      "id": "M03",
+      "method": "getMirrorNodeClprChannel",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "http": {
+        "method": "GET",
+        "target": "/api/v1/clpr/channels?channel.id=eq:0x1111111111111111111111111111111111111111111111111111111111111111",
+        "response": {
+          "status": 200,
+          "body": {
+            "channels": [
+              {
+                "channel_id": "0x1111111111111111111111111111111111111111111111111111111111111111",
+                "chain_id": "eip155:1",
+                "status": "ACTIVE",
+                "verifier_contract_id": null,
+                "verifier_fingerprint": null,
+                "trust_anchor_id": null,
+                "next_message_id": "18446744073709551615",
+                "acked_message_id": "9007199254740993",
+                "received_message_id": 0,
+                "created_timestamp": "1726874200.000000001",
+                "timestamp": {
+                  "from": "1726874345.123456789",
+                  "to": null
+                }
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "channelId": "1111111111111111111111111111111111111111111111111111111111111111",
+          "chainId": "eip155:1",
+          "status": "ACTIVE",
+          "verifierContractId": null,
+          "verifierFingerprint": null,
+          "trustAnchorId": null,
+          "nextMessageId": "18446744073709551615",
+          "ackedMessageId": "9007199254740993",
+          "receivedMessageId": "0",
+          "createdTimestamp": "1726874200.000000001",
+          "modifiedTimestamp": "1726874345.123456789"
+        }
+      }
+    },
+    {
+      "id": "M04",
+      "method": "getMirrorNodeClprConnector",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111",
+        "connectorId": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "http": {
+        "method": "GET",
+        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=eq:0x2222222222222222222222222222222222222222222222222222222222222222&status=eq:ACTIVE",
+        "response": {
+          "status": 200,
+          "body": {
+            "connectors": [
+              {
+                "channel_id": "0x1111111111111111111111111111111111111111111111111111111111111111",
+                "connector_id": "0x2222222222222222222222222222222222222222222222222222222222222222",
+                "connector_contract_id": null,
+                "admin_key": {
+                  "_type": "ProtobufEncoded",
+                  "key": "2a28080112240a221220d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+                },
+                "locked_stake": "9223372036854775807",
+                "in_flight_message_count": "18446744073709551615",
+                "slash_count": 0,
+                "created_timestamp": "1726874345.123456789",
+                "status": "ACTIVE"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "result": {
+          "connectorId": "2222222222222222222222222222222222222222222222222222222222222222",
+          "channelId": "1111111111111111111111111111111111111111111111111111111111111111",
+          "connectorContractId": null,
+          "adminKey": {
+            "_type": "ProtobufEncoded",
+            "key": "2a28080112240a221220d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+          },
+          "lockedStake": "9223372036854775807",
+          "inFlightMessageCount": "18446744073709551615",
+          "slashCount": "0",
+          "createdTimestamp": "1726874345.123456789"
+        }
+      }
+    },
+    {
+      "id": "M05",
+      "method": "getMirrorNodeClprChannel",
+      "params": {},
+      "http": null,
+      "expected": {
+        "error": {
+          "code": -32603
+        }
+      }
+    },
+    {
+      "id": "M06",
+      "method": "getMirrorNodeClprChannel",
+      "params": {
+        "channelId": "11"
+      },
+      "http": null,
+      "expected": {
+        "error": {
+          "code": -32603
+        }
+      }
+    },
+    {
+      "id": "M07",
+      "method": "getMirrorNodeClprConnector",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "http": null,
+      "expected": {
+        "error": {
+          "code": -32603
+        }
+      }
+    },
+    {
+      "id": "M08",
+      "method": "getMirrorNodeClprConnector",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111",
+        "connectorId": "zz"
+      },
+      "http": null,
+      "expected": {
+        "error": {
+          "code": -32603
+        }
+      }
+    },
+    {
+      "id": "M09",
+      "method": "getMirrorNodeClprChannel",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "http": {
+        "method": "GET",
+        "target": "/api/v1/clpr/channels?channel.id=eq:0x1111111111111111111111111111111111111111111111111111111111111111",
+        "response": {
+          "status": 200,
+          "body": {
+            "channels": []
+          }
+        }
+      },
+      "expected": {
+        "error": {
+          "code": -32001,
+          "data": {
+            "status": "CLPR_CHANNEL_NOT_FOUND"
+          }
+        }
+      }
+    },
+    {
+      "id": "M10",
+      "method": "getMirrorNodeClprConnector",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111",
+        "connectorId": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "http": {
+        "method": "GET",
+        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=eq:0x2222222222222222222222222222222222222222222222222222222222222222&status=eq:ACTIVE",
+        "response": {
+          "status": 200,
+          "body": {
+            "connectors": []
+          }
+        }
+      },
+      "expected": {
+        "error": {
+          "code": -32001,
+          "data": {
+            "status": "CLPR_CONNECTOR_NOT_FOUND"
+          }
+        }
+      }
+    },
+    {
+      "id": "M11",
+      "method": "getMirrorNodeClprChannel",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111"
+      },
+      "http": {
+        "method": "GET",
+        "target": "/api/v1/clpr/channels?channel.id=eq:0x1111111111111111111111111111111111111111111111111111111111111111",
+        "response": {
+          "status": 404,
+          "body": {
+            "_status": {
+              "messages": [
+                {
+                  "message": "Not found"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": {
+          "code": -32603
+        }
+      }
+    },
+    {
+      "id": "M12",
+      "method": "getMirrorNodeClprConnector",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111",
+        "connectorId": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "http": {
+        "method": "GET",
+        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=eq:0x2222222222222222222222222222222222222222222222222222222222222222&status=eq:ACTIVE",
+        "response": {
+          "status": 404,
+          "body": {
+            "_status": {
+              "messages": [
+                {
+                  "message": "Not found"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "error": {
+          "code": -32603
+        }
+      }
+    }
+  ]
+}
