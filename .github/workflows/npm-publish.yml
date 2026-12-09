@@ -15,8 +15,10 @@ name: npm Publish
 #   packs and checks without publishing.
 # - A version that is already on npm is skipped, so a rerun is safe.
 #
-# One-time setup by a maintainer of the @hiero-ledger npm organization: on
-# npmjs.com, add a trusted publisher for the package with repository
+# One-time setup by a maintainer of the @hiero-ledger npm organization (see
+# "TCK Release Process" in the README): npm only adds a trusted publisher to a
+# package that exists, so first publish a placeholder prerelease by hand. Then,
+# on npmjs.com, add a trusted publisher for the package with repository
 # hiero-ledger/hiero-sdk-tck and workflow file npm-publish.yml, and under
 # "Allowed actions" allow `npm publish`. A configuration created after
 # Sep 3, 2026 only allows `npm stage publish` by default, and this workflow

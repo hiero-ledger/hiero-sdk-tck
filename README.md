@@ -497,12 +497,42 @@ To release a new version of the TCK, follow these steps:
      bottom of the file
    - Submit a pull request and merge the changes
 
-   > **Before the first npm release (one-time setup):** a maintainer of the
-   > `@hiero-ledger` npm organization adds a trusted publisher for
-   > `@hiero-ledger/sdk-tck` on npmjs.com with repository
-   > `hiero-ledger/hiero-sdk-tck` and workflow file `npm-publish.yml`, and
-   > under **Allowed actions** allows `npm publish`. Without it, the tag in
-   > step 3 cannot publish the package.
+   > **Before the first npm release (one-time setup):** npm can only add a
+   > trusted publisher to a package that already exists on the registry, so a
+   > maintainer of the `@hiero-ledger` npm organization creates the package
+   > first and then connects it to the publish workflow:
+   >
+   > 1. **Create the package with a placeholder version.** Signed in to npm
+   >    with 2FA, publish a placeholder by hand from an empty directory. Use
+   >    a prerelease version, not the release version: npm never accepts the
+   >    same version twice, and the first real release must come from the
+   >    workflow so that it carries provenance.
+   >
+   >    ```sh
+   >    mkdir sdk-tck-placeholder && cd sdk-tck-placeholder
+   >    cat > package.json <<'JSON'
+   >    {
+   >      "name": "@hiero-ledger/sdk-tck",
+   >      "version": "0.0.0-placeholder.0",
+   >      "description": "Placeholder. Releases are published by npm-publish.yml in hiero-ledger/hiero-sdk-tck.",
+   >      "license": "Apache-2.0",
+   >      "repository": {
+   >        "type": "git",
+   >        "url": "git+https://github.com/hiero-ledger/hiero-sdk-tck.git"
+   >      }
+   >    }
+   >    JSON
+   >    npm publish --access public --tag placeholder
+   >    ```
+   >
+   > 2. **Add the trusted publisher.** On npmjs.com, open the package's
+   >    **Settings**, add a trusted publisher for GitHub Actions with
+   >    repository `hiero-ledger/hiero-sdk-tck` and workflow file
+   >    `npm-publish.yml`, and under **Allowed actions** allow `npm publish`.
+   >    Without it, the tag in step 3 cannot publish the package.
+   > 3. **After the first release,** deprecate the placeholder so nobody
+   >    installs it:
+   >    `npm deprecate @hiero-ledger/sdk-tck@0.0.0-placeholder.0 "Placeholder, use a released version"`.
 
 3. **Tag current version:**
 
