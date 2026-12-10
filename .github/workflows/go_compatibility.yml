@@ -17,7 +17,7 @@ on:
         type: string
         default: "0.91.0"
       consensus-node-version:
-        description: "The version of the consensus node to use (defaults to latest stable version tag if not specified):"
+        description: "The version of the consensus node to use (defaults to latest stable version with published Solo artifacts if not specified):"
         required: false
         type: string
       go-sdk-version:
@@ -45,7 +45,7 @@ on:
         type: string
         default: "0.91.0"
       consensus-node-version:
-        description: "The version of the consensus node to use"
+        description: "The version of the consensus node to use (defaults to the latest with Solo artifacts)"
         required: false
         type: string
       go-sdk-version:
@@ -74,7 +74,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@ec9f2d5744a09debf3a187a3f4f675c53b671911 # v2.13.0
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
 
@@ -153,31 +153,27 @@ jobs:
           cat sdk-server/tck/tck-server.log || echo "No server logs found"
           exit 1
 
-      # Get Latest Consensus Node Version
-      - name: Get Latest Consensus Node Version
+      - name: Select Published Consensus Node Version
         if: ${{ !inputs.consensus-node-version }}
         id: get-consensus-version
         run: |
-          # Fetch latest stable version (excludes RC, beta, alpha versions)
-          LATEST_TAG=$(git ls-remote --tags --refs https://github.com/hiero-ledger/hiero-consensus-node \
-            | awk '{print $2}' \
-            | sed 's|refs/tags/||' \
-            | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' \
-            | sort -V \
-            | tail -n1)
-          echo "Latest consensus node tag: $LATEST_TAG"
-          echo "tag=$LATEST_TAG" >> $GITHUB_OUTPUT
+          consensus_version=$(bash tck/scripts/action/select-consensus-version.sh)
+          echo "Latest available consensus node tag: $consensus_version"
+          echo "tag=$consensus_version" >> "$GITHUB_OUTPUT"
 
       # Prepare Hiero Solo
       - name: Prepare Hiero Solo
         id: solo
-        uses: hiero-ledger/hiero-solo-action@328bc84c3b00a990a151418144fd682a4eb76ea6 # v0.19.0
+        uses: hiero-ledger/hiero-solo-action@dd84e95ece32d42071c945214571099ffbed9cf2 # v0.27.0
         with:
           installMirrorNode: true
           soloVersion: ${{ inputs.solo-version || '0.91.0' }}
           # v0.148.0+ returns high_volume (HIP-1313) on /api/v1/transactions
           mirrorNodeVersion: v0.153.0
           hieroVersion: ${{ inputs.consensus-node-version || steps.get-consensus-version.outputs.tag }}
+          # Since 0.20.0 the action defaults to 38081 and 35211; the TCK expects 5551 and 50211
+          mirrorNodePortRest: "5551"
+          haproxyPort: "50211"
 
       # The Go SDK hardcodes local mirror REST to port 38081; the Solo action only forwards 5551
       - name: Forward mirror REST to 38081

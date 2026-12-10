@@ -17,7 +17,7 @@ on:
         type: string
         default: "0.91.0"
       consensus-node-version:
-        description: "The version of the consensus node to use (defaults to latest stable version tag if not specified):"
+        description: "The version of the consensus node to use (defaults to latest stable version with published Solo artifacts if not specified):"
         required: false
         type: string
       cpp-sdk-version:
@@ -45,7 +45,7 @@ on:
         type: string
         default: "0.91.0"
       consensus-node-version:
-        description: "The version of the consensus node to use"
+        description: "The version of the consensus node to use (defaults to the latest with Solo artifacts)"
         required: false
         type: string
       cpp-sdk-version:
@@ -73,7 +73,7 @@ jobs:
     runs-on: hiero-client-sdk-linux-large
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@ec9f2d5744a09debf3a187a3f4f675c53b671911 # v2.13.0
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
 
@@ -127,7 +127,7 @@ jobs:
           useCloudCache: true
 
       - name: Setup VCPkg
-        uses: step-security/run-vcpkg@f4f81d0f70f2e65432e7040c9677ce85e996d8b9 # v11.5.3
+        uses: step-security/run-vcpkg@db723b9feb894bbeab0d6877e19455a6112769c4 # v11.6.0
         with:
           binaryCachePath: ${{ github.workspace }}/b/vcpkg_cache
           vcpkgDirectory: ${{ github.workspace }}/sdk-server/vcpkg
@@ -166,30 +166,26 @@ jobs:
             echo "Server started with PID: $server_pid"
         working-directory: sdk-server/build/linux-x64-debug/src/tck/Debug
 
-      # Get Latest Consensus Node Version
-      - name: Get Latest Consensus Node Version
+      - name: Select Published Consensus Node Version
         if: ${{ !inputs.consensus-node-version }}
         id: get-consensus-version
         run: |
-          # Fetch latest stable version (excludes RC, beta, alpha versions)
-          LATEST_TAG=$(git ls-remote --tags --refs https://github.com/hiero-ledger/hiero-consensus-node \
-            | awk '{print $2}' \
-            | sed 's|refs/tags/||' \
-            | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' \
-            | sort -V \
-            | tail -n1)
-          echo "Latest consensus node tag: $LATEST_TAG"
-          echo "tag=$LATEST_TAG" >> $GITHUB_OUTPUT
+          consensus_version=$(bash tck/scripts/action/select-consensus-version.sh)
+          echo "Latest available consensus node tag: $consensus_version"
+          echo "tag=$consensus_version" >> "$GITHUB_OUTPUT"
 
       # Prepare Hiero Solo
       - name: Prepare Hiero Solo
         id: solo
-        uses: hiero-ledger/hiero-solo-action@328bc84c3b00a990a151418144fd682a4eb76ea6 # v0.19.0
+        uses: hiero-ledger/hiero-solo-action@dd84e95ece32d42071c945214571099ffbed9cf2 # v0.27.0
         with:
           installMirrorNode: true
           soloVersion: ${{ inputs.solo-version || '0.91.0' }}
           mirrorNodeVersion: v0.138.0
           hieroVersion: ${{ inputs.consensus-node-version || steps.get-consensus-version.outputs.tag }}
+          # Since 0.20.0 the action defaults to 38081 and 35211; the TCK expects 5551 and 50211
+          mirrorNodePortRest: "5551"
+          haproxyPort: "50211"
 
       # Run the TCK through the action in this repository; `tck` is the path
       # the TCK checkout above uses. The action installs the client, waits for
