@@ -69,14 +69,15 @@ Method used to establish communication and initialize a TCK server with fee-paye
 
 #### Description
 
-Method used to change the fee-payer of a session's existing client without recreating it. The TCK server MUST replace the operator of the client that `setup` created for the session and MUST NOT change the client's network configuration. Later transactions in the same session that use the client's operator are paid for and signed by the new operator, until `setOperator` or `setup` is called again.
+Method used to change the fee-payer of a session's existing client without recreating it. The TCK server MUST replace the operator of the client that `setup` created for the session and MUST NOT change the client's network configuration. Later transactions in the same session that use the client's operator are paid for and signed by the new operator. The new operator stays in effect until the operator is changed again or the session's client is replaced. Calling `setup` again does not necessarily reset it: the JavaScript TCK server reuses the existing client of a session that is already set up, and that client keeps its operator.
 
-The session is identified by the `sessionId` parameter that the TCK adds to every request. If `setup` has not been called for the session, or the session was closed with `reset`, there is no client to update. In that case the TCK server MUST NOT create a client, and MUST respond with an internal error (`-32603`) instead of a result.
+The session is identified by the `sessionId` parameter, which the TCK adds to every request. If `setup` has not been called for the session, or the session was closed with `reset`, there is no client to update. In that case the TCK server MUST NOT create a client, and MUST respond with an internal error (`-32603`) instead of a result.
 
 #### Input Parameters
 
 | Parameter Name     | Type   | Required/Optional | Description/Notes                                                                     |
 |--------------------|--------|-------------------|---------------------------------------------------------------------------------------|
+| sessionId          | string | required          | ID of the session whose client is updated; requests without it are rejected           |
 | operatorAccountId  | string | required          | The ID of the account to pay for subsequent transactions in the session               |
 | operatorPrivateKey | string | required          | The private key of the new fee-payer account in DER-encoded hex string representation |
 
@@ -95,6 +96,7 @@ The session is identified by the `sessionId` parameter that the TCK adds to ever
   "id": 64329,
   "method": "setOperator",
   "params": {
+    "sessionId": "TopicMessageSubmitTransaction",
     "operatorAccountId": "0.0.1234",
     "operatorPrivateKey": "302e020100300506032b65700422042091f37373fe8b38bd4495e489ae7cb50c28909970231b906b6322a984e582f6af"
   }
