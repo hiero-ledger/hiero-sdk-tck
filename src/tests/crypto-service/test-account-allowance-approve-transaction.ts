@@ -212,9 +212,16 @@ describe("AccountAllowanceApproveTransaction", function () {
         "approveAllowance",
         createHbarAllowanceParams({ amount: "10" }),
       );
-      await retryOnError(async () =>
-        verifyHbarAllowance(ownerAccountId, spenderAccountId, "10"),
-      );
+      await retryOnError(async () => {
+        const mirrorNodeInfo = await mirrorNodeClient.getHbarAllowances(
+          ownerAccountId,
+          spenderAccountId,
+        );
+        expect(mirrorNodeInfo.allowances?.length).to.equal(1);
+        expect(mirrorNodeInfo.allowances?.[0]?.amount?.toString()).to.equal(
+          "10",
+        );
+      });
 
       const amount = "0";
       await JSONRPCRequest(
@@ -483,9 +490,17 @@ describe("AccountAllowanceApproveTransaction", function () {
         "approveAllowance",
         createTokenAllowanceParams({ amount: "10" }),
       );
-      await retryOnError(async () =>
-        verifyTokenAllowance(ownerAccountId, spenderAccountId, tokenId, "10"),
-      );
+      await retryOnError(async () => {
+        const mirrorNodeInfo = await mirrorNodeClient.getTokenAllowances(
+          ownerAccountId,
+          spenderAccountId,
+          tokenId,
+        );
+        expect(mirrorNodeInfo.allowances?.length).to.equal(1);
+        expect(mirrorNodeInfo.allowances?.[0]?.amount?.toString()).to.equal(
+          "10",
+        );
+      });
 
       const amount = "0";
       await JSONRPCRequest(
