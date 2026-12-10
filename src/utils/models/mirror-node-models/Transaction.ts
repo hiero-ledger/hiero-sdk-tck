@@ -12,6 +12,9 @@ export type Transaction = {
   charged_tx_fee?: number;
   consensus_timestamp?: Timestamp;
   entity_id?: EntityId;
+  /**
+   * Whether the transaction used high-volume entity creation throttles and pricing per HIP-1313
+   */
   high_volume?: boolean;
   max_fee?: string;
   memo_base64?: string | null;
