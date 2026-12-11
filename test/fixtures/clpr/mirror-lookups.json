@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "provenance": {
     "kind": "synthetic",
-    "referenceSdkCommit": "8904ffdf31f34cef5e65f7a333fe9b65f1e2d1d8"
+    "referenceSdkCommit": "44541234955af782be9510d473da439e30d232ce"
   },
   "cases": [
     {
@@ -25,8 +25,8 @@
                 "verifier_contract_id": "1.2.456",
                 "verifier_fingerprint": "0x3333333333333333333333333333333333333333333333333333333333333333",
                 "trust_anchor_id": "0x4444444444444444444444444444444444444444444444444444444444444444",
-                "next_message_id": "18446744073709551615",
-                "acked_message_id": "9007199254740993",
+                "next_message_id": 9223372036854775807,
+                "acked_message_id": 9007199254740993,
                 "received_message_id": 0,
                 "created_timestamp": "1726874200.000000001",
                 "timestamp": {
@@ -46,7 +46,7 @@
           "verifierContractId": "1.2.456",
           "verifierFingerprint": "3333333333333333333333333333333333333333333333333333333333333333",
           "trustAnchorId": "4444444444444444444444444444444444444444444444444444444444444444",
-          "nextMessageId": "18446744073709551615",
+          "nextMessageId": "9223372036854775807",
           "ackedMessageId": "9007199254740993",
           "receivedMessageId": "0",
           "createdTimestamp": "1726874200.000000001",
@@ -77,7 +77,7 @@
                   "key": "2a28080112240a221220d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
                 },
                 "locked_stake": "9223372036854775807",
-                "in_flight_message_count": "18446744073709551615",
+                "in_flight_message_count": 9223372036854775807,
                 "slash_count": 0,
                 "created_timestamp": "1726874345.123456789",
                 "deleted": false
@@ -96,7 +96,7 @@
             "key": "2a28080112240a221220d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
           },
           "lockedStake": "9223372036854775807",
-          "inFlightMessageCount": "18446744073709551615",
+          "inFlightMessageCount": "9223372036854775807",
           "slashCount": "0",
           "createdTimestamp": "1726874345.123456789"
         }
@@ -120,10 +120,10 @@
                 "chain_id": "eip155:1",
                 "status": "ACTIVE",
                 "verifier_contract_id": null,
-                "verifier_fingerprint": null,
-                "trust_anchor_id": null,
-                "next_message_id": "18446744073709551615",
-                "acked_message_id": "9007199254740993",
+                "verifier_fingerprint": "0x",
+                "trust_anchor_id": "0x",
+                "next_message_id": 9223372036854775807,
+                "acked_message_id": 9007199254740993,
                 "received_message_id": 0,
                 "created_timestamp": "1726874200.000000001",
                 "timestamp": {
@@ -141,9 +141,9 @@
           "chainId": "eip155:1",
           "status": "ACTIVE",
           "verifierContractId": null,
-          "verifierFingerprint": null,
-          "trustAnchorId": null,
-          "nextMessageId": "18446744073709551615",
+          "verifierFingerprint": "",
+          "trustAnchorId": "",
+          "nextMessageId": "9223372036854775807",
           "ackedMessageId": "9007199254740993",
           "receivedMessageId": "0",
           "createdTimestamp": "1726874200.000000001",
@@ -174,7 +174,7 @@
                   "key": "2a28080112240a221220d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
                 },
                 "locked_stake": "9223372036854775807",
-                "in_flight_message_count": "18446744073709551615",
+                "in_flight_message_count": 9223372036854775807,
                 "slash_count": 0,
                 "created_timestamp": "1726874345.123456789",
                 "deleted": false
@@ -193,7 +193,7 @@
             "key": "2a28080112240a221220d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
           },
           "lockedStake": "9223372036854775807",
-          "inFlightMessageCount": "18446744073709551615",
+          "inFlightMessageCount": "9223372036854775807",
           "slashCount": "0",
           "createdTimestamp": "1726874345.123456789"
         }
@@ -381,7 +381,7 @@
                   "key": "2a28080112240a221220d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
                 },
                 "locked_stake": "9223372036854775807",
-                "in_flight_message_count": "18446744073709551615",
+                "in_flight_message_count": 9223372036854775807,
                 "slash_count": 0,
                 "created_timestamp": "1726874345.123456789",
                 "deleted": true
