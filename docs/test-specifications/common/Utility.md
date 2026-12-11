@@ -14,7 +14,7 @@ The JSON RPC methods mentioned in this file describe additional methods that sho
 
 #### Description
 
-Method used to establish communication and initialize a TCK server with fee-payer information, as well as optional network information depending on the network setup being used to test. If the TCK server only receives `operatorAccountId` and `operatorPrivateKey` parameters, it will assume that a testnet connection should be established. Other network parameters imply a custom/local network setup.
+Method used to establish communication and initialize a TCK server with fee-payer information, as well as optional network information depending on the network setup being used to test. If the TCK server only receives `operatorAccountId` and `operatorPrivateKey` parameters, it will assume that a testnet connection should be established. The `nodeIp`, `nodeAccountId` and `mirrorNetworkIp` parameters imply a custom/local network setup. `mirrorNodeRestUrl` does not select a network: it only changes where mirror node REST calls go, on testnet or a custom network, and leaves consensus and mirror node gRPC routing unchanged.
 
 #### Input Parameters
 
@@ -25,6 +25,7 @@ Method used to establish communication and initialize a TCK server with fee-paye
 | nodeIp             | string | optional          | Required for a custom network. The IP of the local consensus node                 |
 | nodeAccountId      | string | optional          | Required for a custom network. The account ID for the local node                  |
 | mirrorNetworkIp    | string | optional          | Required for a custom network. The IP for the local mirror node                   |
+| mirrorNodeRestUrl  | string | optional          | Absolute mirror node REST base URL, e.g. `http://127.0.0.1:43123/api/v1`. When set, every mirror REST call the client makes goes to this URL as given, on any network, with no per-endpoint port mapping and no scheme guessing. The TCK only sets it to point a client at a test fixture (see [Mirror Node HTTP Transport](../mirror-node/MirrorNodeHttpTransport.md)). |
 
 #### Output Parameters
 
