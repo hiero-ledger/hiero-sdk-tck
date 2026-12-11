@@ -123,7 +123,7 @@ jobs:
   summary:
     needs: [js-compatibility, go-compatibility, cpp-compatibility, java-compatibility, swift-compatibility]
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: hiero-client-sdk-linux-medium
     steps:
       - name: Harden the runner (Audit all outbound calls)
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
