@@ -357,6 +357,9 @@ describe("TopicMessageSubmitTransaction", function () {
       const { topicId } = await createPublicTopic(this);
       const message = "";
 
+      // The JS, Go and Java SDKs reject an empty message before submitting
+      // it, so the consensus node's INVALID_TOPIC_MESSAGE precheck is never
+      // reached and the request fails with an SDK internal error.
       try {
         await JSONRPCRequest(this, "submitTopicMessage", {
           topicId,
