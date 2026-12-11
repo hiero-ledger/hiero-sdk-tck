@@ -12,14 +12,14 @@ The Channel lookup reads a completed Channel by ID. The Connector lookup reads a
 
 ## Design
 
-Use a separate Mirror test group. Configure the SDK to call a controlled REST endpoint and capture each request target. Both methods work without a payer. Check the returned IDs, preserve large counters and tinybar amounts as decimal strings, and preserve nanosecond timestamps and nullable fields. Use deterministic HTTP responses for the cases below. Live verification uses existing rows on a deployment serving both routes and allows for ingestion lag.
+Use a separate Mirror test group. Configure the SDK to call a controlled REST endpoint and capture each request target. Both methods work without a payer. Check the returned IDs, exact counter and stake values, nanosecond timestamps, and empty or nullable fields. Use deterministic HTTP responses for the cases below. Live verification uses existing rows on a deployment serving both routes and allows for ingestion lag.
 
 | Lookup | HTTP request |
 | --- | --- |
 | Channel | `GET /api/v1/clpr/channels?channel.id=0x{channelId}` |
 | Connector | `GET /api/v1/clpr/channels/0x{channelId}/connectors?connector.id=0x{connectorId}` |
 
-The Mirror API accepts bare hex IDs with an optional `0x` prefix. A Connector row with `deleted: true` is excluded from an active lookup. [Mirror REST contract](https://github.com/hiero-ledger/hiero-mirror-node/blob/8d221795fcf075cb8a6e140dbd81419eef9a787f/rest/api/v1/openapi.yml#L473) · [SDK adapter methods](https://github.com/hiero-ledger/hiero-sdk-js/blob/8904ffdf31f34cef5e65f7a333fe9b65f1e2d1d8/tck/methods/clpr.ts#L298)
+The Mirror API accepts bare hex IDs with an optional `0x` prefix. The SDK must accept an active Connector with `deleted: false` and exclude a Connector with `deleted: true`. The JS reference adapter requires the Mirror lookup changes in SDK #4883 for these cases. [Mirror REST contract](https://github.com/hiero-ledger/hiero-mirror-node/blob/8d221795fcf075cb8a6e140dbd81419eef9a787f/rest/api/v1/openapi.yml#L473) · [SDK #4883](https://github.com/hiero-ledger/hiero-sdk-js/pull/4883) · [SDK adapter methods](https://github.com/hiero-ledger/hiero-sdk-js/blob/44541234955af782be9510d473da439e30d232ce/tck/methods/clpr.ts#L298)
 
 ```js
 await new MirrorNodeClprChannelQuery({ channelId }).execute(client);
@@ -39,10 +39,10 @@ The driver supplies `sessionId`. Each ID is required and is a lowercase 32-byte 
 
 | Method | Result fields |
 | --- | --- |
-| `getMirrorNodeClprChannel` | `channelId`, `chainId`, `status`, nullable `verifierContractId`, `verifierFingerprint`, and `trustAnchorId`, decimal strings `nextMessageId`, `ackedMessageId`, and `receivedMessageId`, and `createdTimestamp` and `modifiedTimestamp` as seconds.nanoseconds. |
+| `getMirrorNodeClprChannel` | `channelId`, `chainId`, `status`, nullable `verifierContractId`, `verifierFingerprint` and `trustAnchorId` as hex strings (empty for empty bytes), decimal strings `nextMessageId`, `ackedMessageId`, and `receivedMessageId`, and `createdTimestamp` and `modifiedTimestamp` as seconds.nanoseconds. |
 | `getMirrorNodeClprConnector` | `channelId`, `connectorId`, nullable `connectorContractId`, `adminKey` as `{ _type: "ProtobufEncoded", key: "<hex>" }`, decimal strings `lockedStake`, `inFlightMessageCount`, and `slashCount`, and `createdTimestamp` as seconds.nanoseconds. |
 
-An empty collection from HTTP 200 returns JSON-RPC `-32001` with the corresponding CLPR status in `error.data.status`. A Connector row with `deleted: true` also returns `CLPR_CONNECTOR_NOT_FOUND`. A route-level HTTP 404 returns JSON-RPC `-32603` without a CLPR not-found status. Invalid or missing IDs also return `-32603` in the reference adapter and send no HTTP request. [Response types](https://github.com/hiero-ledger/hiero-sdk-js/blob/8904ffdf31f34cef5e65f7a333fe9b65f1e2d1d8/tck/response/clpr.ts#L38) · [JSON-RPC error mapping](https://github.com/hiero-ledger/hiero-sdk-js/blob/8904ffdf31f34cef5e65f7a333fe9b65f1e2d1d8/tck/server.ts#L60)
+An empty collection from HTTP 200 returns JSON-RPC `-32001` with the corresponding CLPR status in `error.data.status`. A Connector row with `deleted: true` also returns `CLPR_CONNECTOR_NOT_FOUND`. A route-level HTTP 404 returns JSON-RPC `-32603` without a CLPR not-found status. Invalid or missing IDs also return `-32603` in the reference adapter and send no HTTP request. [Response types](https://github.com/hiero-ledger/hiero-sdk-js/blob/44541234955af782be9510d473da439e30d232ce/tck/response/clpr.ts#L38) · [JSON-RPC error mapping](https://github.com/hiero-ledger/hiero-sdk-js/blob/44541234955af782be9510d473da439e30d232ce/tck/server.ts#L60)
 
 ## Test cases
 
@@ -50,7 +50,7 @@ An empty collection from HTTP 200 returns JSON-RPC `-32001` with the correspondi
 | --- | --- | --- | --- | --- |
 | M01 | Known Channel | One matching Channel | Exact result, including large counters and the timestamp range's start. | N |
 | M02 | Active Connector | One matching Connector with `deleted: false` | Exact result, including stake and complete admin key bytes. | N |
-| M03 | Nullable Channel fields | Matching Channel with null verifier and trust anchor fields | Nulls preserved in the result. | N |
+| M03 | Empty Channel bytes and nullable verifier contract | Matching Channel with a null verifier contract ID and `0x` for both verifier fingerprint and trust anchor ID | The contract ID stays null and the byte fields become empty hex strings. | N |
 | M04 | Nullable Connector contract | Matching active Connector with null contract ID | Null contract ID preserved in the result. | N |
 | M05 | Missing Channel ID | Omit `channelId` in Channel query | JSON-RPC error with no HTTP request. | N |
 | M06 | Malformed Channel ID | Use `channelId: "11"` in Channel query | JSON-RPC error with no HTTP request. | N |
@@ -64,4 +64,6 @@ An empty collection from HTTP 200 returns JSON-RPC `-32001` with the correspondi
 
 ## Fixture
 
-`test/fixtures/clpr/mirror-lookups.json` contains synthetic REST response bodies and expected SDK adapter results. Compare `http.target` with the actual request path and query, and return the scripted status and body. A mock may answer a single legacy request using `eq:` ID filters and, for Connector queries, `status=eq:ACTIVE` with HTTP 400 before requiring the exact `http.target` on the next request. A null `http` means the case must make zero HTTP requests. Match the specified error code and status fields without comparing diagnostic text.
+`test/fixtures/clpr/mirror-lookups.json` contains synthetic REST response bodies and expected SDK adapter results. Send the scripted response body with its counter fields as JSON integer tokens in the signed 64-bit range. Preserve the tokens when parsing and serializing fixtures, including values above JavaScript's safe integer range. REST `locked_stake` and the corresponding result values for stake and counters are decimal strings.
+
+Compare `http.target` with the actual request path and query. For an adapter that implements a legacy retry, the mock may answer one request using `eq:` ID filters and, for Connector queries, `status=eq:ACTIVE` with HTTP 400. Require the exact `http.target` on the retry. The JS reference at SDK #4883 sends the canonical request directly. A null `http` means the case must make zero HTTP requests. Match the specified error code and status fields without comparing diagnostic text.
