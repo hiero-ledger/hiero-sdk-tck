@@ -3760,6 +3760,9 @@ components:
           $ref: "#/components/schemas/Timestamp"
         entity_id:
           $ref: "#/components/schemas/EntityId"
+        high_volume:
+          description: Whether the transaction used high-volume entity creation throttles and pricing per HIP-1313
+          type: boolean
         max_fee:
           type: string
         memo_base64:
