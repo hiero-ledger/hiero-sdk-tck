@@ -165,6 +165,8 @@ describe("MirrorNodeTokenBalanceQuery", function () {
 
     await mintToken(this, tokenId, ["1234", "5678", "90ab"], supplyKey);
 
+    // PROVISIONAL decimals: the mirror node reports 0 for an NFT and this test
+    // expects 0; sdk-collaboration-hub#281 proposes null (hiero-sdk-tck#716).
     await expectTokenBalance(this, accountId, tokenId, "3", 0);
   });
 
@@ -191,7 +193,9 @@ describe("MirrorNodeTokenBalanceQuery", function () {
     const accountId = await createAccount(this, privateKey);
     const tokenId = await createFtToken(this, { decimals: 3 });
 
-    // PROVISIONAL: current SDK behaviour, to be aligned by a follow-up issue.
+    // PROVISIONAL: released SDKs differ on the no-relationship result, and the
+    // shared contract does not settle it yet (hiero-sdk-tck#716,
+    // sdk-collaboration-hub#281). See the specification for the differences.
     await expectTokenBalance(this, accountId, tokenId, "0", 0);
   });
 
