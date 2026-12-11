@@ -1,0 +1,366 @@
+{
+  "formatVersion": 1,
+  "provenance": {
+    "kind": "synthetic",
+    "referenceSdkCommit": "8904ffdf31f34cef5e65f7a333fe9b65f1e2d1d8"
+  },
+  "answers": {
+    "ledgerConfiguration": {
+      "protobufField": "clprGetLedgerConfiguration",
+      "proofField": "configurationStateProof",
+      "protobufResponse": {
+        "header": {
+          "nodeTransactionPrecheckCode": 0,
+          "responseType": "ANSWER_ONLY"
+        },
+        "configuration": {
+          "protocolVersion": 1,
+          "chainId": "hedera:testnet",
+          "serviceAddress": "000000000000000000000000000000000000016e",
+          "timestamp": {
+            "seconds": "1700000000",
+            "nanos": 123456789
+          },
+          "throttles": {
+            "maxMessagesPerBundle": 8,
+            "maxMessagePayloadBytes": 1024,
+            "maxGasPerMessage": "18446744073709551615",
+            "maxQueueDepth": 16,
+            "maxSyncBytes": "18446744073709551615",
+            "maxLocalEndpoints": 2,
+            "maxPeerEndpoints": 3
+          },
+          "initialTrustAnchor": "01020304",
+          "initialTrustAnchorId": "05060708"
+        }
+      },
+      "jsonRpcResult": {
+        "protocolVersion": 1,
+        "chainId": "hedera:testnet",
+        "serviceAddress": "000000000000000000000000000000000000016e",
+        "timestamp": "1700000000.123456789",
+        "throttles": {
+          "maxMessagesPerBundle": 8,
+          "maxMessagePayloadBytes": 1024,
+          "maxGasPerMessage": "18446744073709551615",
+          "maxQueueDepth": 16,
+          "maxSyncBytes": "18446744073709551615",
+          "maxLocalEndpoints": 2,
+          "maxPeerEndpoints": 3
+        },
+        "initialTrustAnchor": "01020304",
+        "initialTrustAnchorId": "05060708"
+      }
+    },
+    "endpointManifest": {
+      "protobufField": "clprGetEndpointManifest",
+      "proofField": "manifestStateProof",
+      "protobufResponse": {
+        "header": {
+          "nodeTransactionPrecheckCode": 0,
+          "responseType": "ANSWER_ONLY"
+        },
+        "manifest": {
+          "version": "18446744073709551615",
+          "serviceAddress": "000000000000000000000000000000000000016e",
+          "endpoints": [
+            {
+              "serviceEndpoint": {
+                "ipAddress": "192.0.2.1",
+                "port": 50211
+              },
+              "tlsCertificate": "01020304",
+              "accountId": "ff00807f"
+            },
+            {
+              "serviceEndpoint": {
+                "ipAddress": "2001:db8::2",
+                "port": 50212
+              },
+              "tlsCertificate": "05060708",
+              "accountId": "aabbccdd"
+            }
+          ]
+        }
+      },
+      "jsonRpcResult": {
+        "version": "18446744073709551615",
+        "serviceAddress": "000000000000000000000000000000000000016e",
+        "endpoints": [
+          {
+            "serviceEndpoint": {
+              "ipAddress": "192.0.2.1",
+              "port": 50211
+            },
+            "tlsCertificate": "01020304",
+            "accountId": "ff00807f"
+          },
+          {
+            "serviceEndpoint": {
+              "ipAddress": "2001:db8::2",
+              "port": 50212
+            },
+            "tlsCertificate": "05060708",
+            "accountId": "aabbccdd"
+          }
+        ]
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "H01",
+      "method": "getClprLedgerConfiguration",
+      "params": {},
+      "hapiResponses": [
+        {
+          "responseType": "COST_ANSWER",
+          "costTinybars": "0"
+        },
+        {
+          "responseType": "ANSWER_ONLY",
+          "answer": "ledgerConfiguration",
+          "proofHex": "090a0b0c"
+        }
+      ],
+      "expected": {
+        "result": {
+          "answer": "ledgerConfiguration",
+          "proofHex": "090a0b0c"
+        },
+        "payment": {
+          "tinybars": "0"
+        },
+        "requests": ["COST_ANSWER", "ANSWER_ONLY"]
+      }
+    },
+    {
+      "id": "H02",
+      "method": "getClprLedgerConfiguration",
+      "params": {},
+      "hapiResponses": [
+        {
+          "responseType": "COST_ANSWER",
+          "costTinybars": "0"
+        },
+        {
+          "responseType": "ANSWER_ONLY",
+          "answer": "ledgerConfiguration",
+          "proofHex": ""
+        }
+      ],
+      "expected": {
+        "result": {
+          "answer": "ledgerConfiguration",
+          "proofHex": ""
+        },
+        "payment": {
+          "tinybars": "0"
+        },
+        "requests": ["COST_ANSWER", "ANSWER_ONLY"]
+      }
+    },
+    {
+      "id": "H03",
+      "method": "getClprLedgerConfiguration",
+      "params": {},
+      "hapiResponses": [
+        {
+          "responseType": "COST_ANSWER",
+          "costTinybars": "10"
+        },
+        {
+          "responseType": "ANSWER_ONLY",
+          "answer": "ledgerConfiguration",
+          "proofHex": "090a0b0c"
+        }
+      ],
+      "expected": {
+        "result": {
+          "answer": "ledgerConfiguration",
+          "proofHex": "090a0b0c"
+        },
+        "payment": {
+          "atLeastTinybars": "10",
+          "signed": true
+        },
+        "requests": ["COST_ANSWER", "ANSWER_ONLY"]
+      }
+    },
+    {
+      "id": "H04",
+      "method": "getClprLedgerConfiguration",
+      "params": {
+        "queryPayment": "7"
+      },
+      "hapiResponses": [
+        {
+          "responseType": "ANSWER_ONLY",
+          "answer": "ledgerConfiguration",
+          "proofHex": "090a0b0c"
+        }
+      ],
+      "expected": {
+        "result": {
+          "answer": "ledgerConfiguration",
+          "proofHex": "090a0b0c"
+        },
+        "payment": {
+          "tinybars": "7",
+          "signed": true
+        },
+        "requests": ["ANSWER_ONLY"]
+      }
+    },
+    {
+      "id": "H05",
+      "method": "getClprLedgerConfiguration",
+      "params": {
+        "maxQueryPayment": "5"
+      },
+      "hapiResponses": [
+        {
+          "responseType": "COST_ANSWER",
+          "costTinybars": "10"
+        }
+      ],
+      "expected": {
+        "error": {
+          "code": -32603,
+          "kind": "queryPaymentLimit"
+        },
+        "requests": ["COST_ANSWER"]
+      }
+    },
+    {
+      "id": "H06",
+      "method": "getClprEndpointManifest",
+      "params": {},
+      "hapiResponses": [
+        {
+          "responseType": "COST_ANSWER",
+          "costTinybars": "0"
+        },
+        {
+          "responseType": "ANSWER_ONLY",
+          "answer": "endpointManifest",
+          "proofHex": "090a0b0c"
+        }
+      ],
+      "expected": {
+        "result": {
+          "answer": "endpointManifest",
+          "proofHex": "090a0b0c"
+        },
+        "forManifestRecovery": false,
+        "payment": {
+          "tinybars": "0"
+        },
+        "requests": ["COST_ANSWER", "ANSWER_ONLY"]
+      }
+    },
+    {
+      "id": "H07",
+      "method": "getClprEndpointManifest",
+      "params": {
+        "forManifestRecovery": true
+      },
+      "hapiResponses": [
+        {
+          "responseType": "COST_ANSWER",
+          "costTinybars": "0"
+        },
+        {
+          "responseType": "ANSWER_ONLY",
+          "answer": "endpointManifest",
+          "proofHex": ""
+        }
+      ],
+      "expected": {
+        "result": {
+          "answer": "endpointManifest",
+          "proofHex": ""
+        },
+        "forManifestRecovery": true,
+        "payment": {
+          "tinybars": "0"
+        },
+        "requests": ["COST_ANSWER", "ANSWER_ONLY"]
+      }
+    },
+    {
+      "id": "H08",
+      "method": "getClprEndpointManifest",
+      "params": {},
+      "hapiResponses": [
+        {
+          "responseType": "COST_ANSWER",
+          "costTinybars": "10"
+        },
+        {
+          "responseType": "ANSWER_ONLY",
+          "answer": "endpointManifest",
+          "proofHex": "090a0b0c"
+        }
+      ],
+      "expected": {
+        "result": {
+          "answer": "endpointManifest",
+          "proofHex": "090a0b0c"
+        },
+        "forManifestRecovery": false,
+        "payment": {
+          "atLeastTinybars": "10",
+          "signed": true
+        },
+        "requests": ["COST_ANSWER", "ANSWER_ONLY"]
+      }
+    },
+    {
+      "id": "H09",
+      "method": "getClprEndpointManifest",
+      "params": {
+        "queryPayment": "7"
+      },
+      "hapiResponses": [
+        {
+          "responseType": "ANSWER_ONLY",
+          "answer": "endpointManifest",
+          "proofHex": "090a0b0c"
+        }
+      ],
+      "expected": {
+        "result": {
+          "answer": "endpointManifest",
+          "proofHex": "090a0b0c"
+        },
+        "forManifestRecovery": false,
+        "payment": {
+          "tinybars": "7",
+          "signed": true
+        },
+        "requests": ["ANSWER_ONLY"]
+      }
+    },
+    {
+      "id": "H10",
+      "method": "getClprEndpointManifest",
+      "params": {
+        "maxQueryPayment": "5"
+      },
+      "hapiResponses": [
+        {
+          "responseType": "COST_ANSWER",
+          "costTinybars": "10"
+        }
+      ],
+      "expected": {
+        "error": {
+          "code": -32603,
+          "kind": "queryPaymentLimit"
+        },
+        "requests": ["COST_ANSWER"]
+      }
+    }
+  ]
+}
