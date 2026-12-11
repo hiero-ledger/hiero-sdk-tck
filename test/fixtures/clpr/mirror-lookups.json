@@ -13,7 +13,7 @@
       },
       "http": {
         "method": "GET",
-        "target": "/api/v1/clpr/channels?channel.id=eq:0x1111111111111111111111111111111111111111111111111111111111111111",
+        "target": "/api/v1/clpr/channels?channel.id=0x1111111111111111111111111111111111111111111111111111111111111111",
         "response": {
           "status": 200,
           "body": {
@@ -63,7 +63,7 @@
       },
       "http": {
         "method": "GET",
-        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=eq:0x2222222222222222222222222222222222222222222222222222222222222222&status=eq:ACTIVE",
+        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=0x2222222222222222222222222222222222222222222222222222222222222222",
         "response": {
           "status": 200,
           "body": {
@@ -80,7 +80,7 @@
                 "in_flight_message_count": "18446744073709551615",
                 "slash_count": 0,
                 "created_timestamp": "1726874345.123456789",
-                "status": "ACTIVE"
+                "deleted": false
               }
             ]
           }
@@ -110,7 +110,7 @@
       },
       "http": {
         "method": "GET",
-        "target": "/api/v1/clpr/channels?channel.id=eq:0x1111111111111111111111111111111111111111111111111111111111111111",
+        "target": "/api/v1/clpr/channels?channel.id=0x1111111111111111111111111111111111111111111111111111111111111111",
         "response": {
           "status": 200,
           "body": {
@@ -160,7 +160,7 @@
       },
       "http": {
         "method": "GET",
-        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=eq:0x2222222222222222222222222222222222222222222222222222222222222222&status=eq:ACTIVE",
+        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=0x2222222222222222222222222222222222222222222222222222222222222222",
         "response": {
           "status": 200,
           "body": {
@@ -177,7 +177,7 @@
                 "in_flight_message_count": "18446744073709551615",
                 "slash_count": 0,
                 "created_timestamp": "1726874345.123456789",
-                "status": "ACTIVE"
+                "deleted": false
               }
             ]
           }
@@ -258,7 +258,7 @@
       },
       "http": {
         "method": "GET",
-        "target": "/api/v1/clpr/channels?channel.id=eq:0x1111111111111111111111111111111111111111111111111111111111111111",
+        "target": "/api/v1/clpr/channels?channel.id=0x1111111111111111111111111111111111111111111111111111111111111111",
         "response": {
           "status": 200,
           "body": {
@@ -284,7 +284,7 @@
       },
       "http": {
         "method": "GET",
-        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=eq:0x2222222222222222222222222222222222222222222222222222222222222222&status=eq:ACTIVE",
+        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=0x2222222222222222222222222222222222222222222222222222222222222222",
         "response": {
           "status": 200,
           "body": {
@@ -309,7 +309,7 @@
       },
       "http": {
         "method": "GET",
-        "target": "/api/v1/clpr/channels?channel.id=eq:0x1111111111111111111111111111111111111111111111111111111111111111",
+        "target": "/api/v1/clpr/channels?channel.id=0x1111111111111111111111111111111111111111111111111111111111111111",
         "response": {
           "status": 404,
           "body": {
@@ -338,7 +338,7 @@
       },
       "http": {
         "method": "GET",
-        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=eq:0x2222222222222222222222222222222222222222222222222222222222222222&status=eq:ACTIVE",
+        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=0x2222222222222222222222222222222222222222222222222222222222222222",
         "response": {
           "status": 404,
           "body": {
@@ -355,6 +355,47 @@
       "expected": {
         "error": {
           "code": -32603
+        }
+      }
+    },
+    {
+      "id": "M13",
+      "method": "getMirrorNodeClprConnector",
+      "params": {
+        "channelId": "1111111111111111111111111111111111111111111111111111111111111111",
+        "connectorId": "2222222222222222222222222222222222222222222222222222222222222222"
+      },
+      "http": {
+        "method": "GET",
+        "target": "/api/v1/clpr/channels/0x1111111111111111111111111111111111111111111111111111111111111111/connectors?connector.id=0x2222222222222222222222222222222222222222222222222222222222222222",
+        "response": {
+          "status": 200,
+          "body": {
+            "connectors": [
+              {
+                "channel_id": "0x1111111111111111111111111111111111111111111111111111111111111111",
+                "connector_id": "0x2222222222222222222222222222222222222222222222222222222222222222",
+                "connector_contract_id": "1.2.789",
+                "admin_key": {
+                  "_type": "ProtobufEncoded",
+                  "key": "2a28080112240a221220d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a"
+                },
+                "locked_stake": "9223372036854775807",
+                "in_flight_message_count": "18446744073709551615",
+                "slash_count": 0,
+                "created_timestamp": "1726874345.123456789",
+                "deleted": true
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "error": {
+          "code": -32001,
+          "data": {
+            "status": "CLPR_CONNECTOR_NOT_FOUND"
+          }
         }
       }
     }
