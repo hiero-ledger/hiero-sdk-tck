@@ -149,7 +149,8 @@ jobs:
           start-solo: "true"
           solo-version: ${{ inputs.solo-version || '0.91.0' }}
           consensus-node-version: ${{ inputs.consensus-node-version || steps.get-consensus-version.outputs.tag }}
-          mirror-node-version: v0.138.0
+          # v0.148.0+ returns high_volume (HIP-1313) on /api/v1/transactions
+          mirror-node-version: v0.153.0
           server-working-directory: sdk-server/tck
           server-command: |
             # Share Long with the built SDK: its instanceof checks require one constructor.
