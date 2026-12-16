@@ -5,6 +5,7 @@ import { JSONRPCRequest } from "@services/Client";
 
 import { setOperator } from "@helpers/setup-tests";
 import { deleteTrackedNodes } from "@helpers/node-registry";
+import { generateGossipCaCertificate } from "@helpers/gossip-certificate";
 import {
   generateEd25519PrivateKey,
   generateEcdsaSecp256k1PrivateKey,
@@ -73,7 +74,10 @@ describe("NodeCreateTransaction", function () {
         port: 50211,
       },
     ],
-    gossipCaCertificate: validGossipCertDER,
+    // A new certificate per use, since no two nodes may share a subject
+    get gossipCaCertificate() {
+      return generateGossipCaCertificate();
+    },
   };
 
   describe("Account ID", function () {
@@ -332,7 +336,7 @@ describe("NodeCreateTransaction", function () {
           },
         ],
         serviceEndpoints: createNodeRequiredFields.serviceEndpoints,
-        gossipCaCertificate: validGossipCertDER,
+        gossipCaCertificate: generateGossipCaCertificate(),
         adminKey: accountKey,
         commonTransactionParams: {
           signers: [accountKey],
@@ -354,7 +358,7 @@ describe("NodeCreateTransaction", function () {
           },
         ],
         serviceEndpoints: createNodeRequiredFields.serviceEndpoints,
-        gossipCaCertificate: validGossipCertDER,
+        gossipCaCertificate: generateGossipCaCertificate(),
         adminKey: accountKey,
         commonTransactionParams: {
           signers: [accountKey],
@@ -385,7 +389,7 @@ describe("NodeCreateTransaction", function () {
           },
         ],
         serviceEndpoints: createNodeRequiredFields.serviceEndpoints,
-        gossipCaCertificate: validGossipCertDER,
+        gossipCaCertificate: generateGossipCaCertificate(),
         adminKey: accountKey,
         commonTransactionParams: {
           signers: [accountKey],
@@ -408,7 +412,7 @@ describe("NodeCreateTransaction", function () {
         accountId: accountId,
         gossipEndpoints: maxGossipEndpoints,
         serviceEndpoints: createNodeRequiredFields.serviceEndpoints,
-        gossipCaCertificate: validGossipCertDER,
+        gossipCaCertificate: generateGossipCaCertificate(),
         adminKey: accountKey,
         commonTransactionParams: {
           signers: [accountKey],
@@ -618,7 +622,7 @@ describe("NodeCreateTransaction", function () {
             port: 50212,
           },
         ],
-        gossipCaCertificate: validGossipCertDER,
+        gossipCaCertificate: generateGossipCaCertificate(),
         adminKey: accountKey,
         commonTransactionParams: {
           signers: [accountKey],
@@ -640,7 +644,7 @@ describe("NodeCreateTransaction", function () {
             port: 50212,
           },
         ],
-        gossipCaCertificate: validGossipCertDER,
+        gossipCaCertificate: generateGossipCaCertificate(),
         adminKey: accountKey,
         commonTransactionParams: {
           signers: [accountKey],
@@ -666,7 +670,7 @@ describe("NodeCreateTransaction", function () {
             port: 50213,
           },
         ],
-        gossipCaCertificate: validGossipCertDER,
+        gossipCaCertificate: generateGossipCaCertificate(),
         adminKey: accountKey,
         commonTransactionParams: {
           signers: [accountKey],
@@ -689,7 +693,7 @@ describe("NodeCreateTransaction", function () {
         accountId: accountId,
         gossipEndpoints: createNodeRequiredFields.gossipEndpoints,
         serviceEndpoints: maxServiceEndpoints,
-        gossipCaCertificate: validGossipCertDER,
+        gossipCaCertificate: generateGossipCaCertificate(),
         adminKey: accountKey,
         commonTransactionParams: {
           signers: [accountKey],
