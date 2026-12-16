@@ -12,6 +12,11 @@ export const setOperator = async (
     nodeIp: process.env.NODE_IP,
     nodeAccountId: process.env.NODE_ACCOUNT_ID,
     mirrorNetworkIp: process.env.MIRROR_NETWORK,
+    // The JS adapter expects the full REST base path, separate from mirror gRPC.
+    ...(process.env.TCK_SETUP_MIRROR_REST === "true" &&
+      process.env.MIRROR_NODE_REST_URL && {
+        mirrorNodeRestUrl: `${process.env.MIRROR_NODE_REST_URL.replace(/\/+$/, "")}/api/v1`,
+      }),
   });
 };
 
