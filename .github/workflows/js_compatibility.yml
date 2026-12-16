@@ -144,6 +144,8 @@ jobs:
       # SDK build/start knowledge stays in this caller; the shared action owns
       # optional startup, execution, reporting and cleanup.
       - name: Run the TCK
+        env:
+          TCK_SETUP_MIRROR_REST: "true"
         uses: ./tck
         with:
           start-solo: "true"
