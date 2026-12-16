@@ -62,17 +62,33 @@ class MirrorNodeClient {
     return retryOnError(async () => fetchData(url));
   }
 
+  // Lists the HBAR allowances granted by `accountId`, the owner. Pass
+  // `spenderAccountId` to return only the allowance to that spender.
   async getHbarAllowances(
     accountId: string,
+    spenderAccountId?: string,
   ): Promise<CryptoAllowancesResponse> {
-    const url = `${this.mirrorNodeRestUrl}/api/v1/accounts/${accountId}/allowances/crypto`;
+    const query = spenderAccountId ? `?spender.id=${spenderAccountId}` : "";
+    const url = `${this.mirrorNodeRestUrl}/api/v1/accounts/${accountId}/allowances/crypto${query}`;
     return retryOnError(async () => fetchData(url));
   }
 
+  // Lists the fungible token allowances granted by `accountId`, the owner.
+  // Pass `spenderAccountId`, and optionally `tokenId`, to narrow the result;
+  // the mirror node only accepts a token.id filter together with spender.id.
   async getTokenAllowances(
     accountId: string,
+    spenderAccountId?: string,
+    tokenId?: string,
   ): Promise<CryptoAllowancesResponse> {
-    const url = `${this.mirrorNodeRestUrl}/api/v1/accounts/${accountId}/allowances/tokens`;
+    let query = "";
+    if (spenderAccountId) {
+      query = `?spender.id=${spenderAccountId}`;
+      if (tokenId) {
+        query += `&token.id=${tokenId}`;
+      }
+    }
+    const url = `${this.mirrorNodeRestUrl}/api/v1/accounts/${accountId}/allowances/tokens${query}`;
     return retryOnError(async () => fetchData(url));
   }
 
