@@ -212,10 +212,10 @@ https://docs.hedera.com/reference/rest-api
 
 - Test sender account ID parameter
 
-| Test no | Name                                               | Input                                    | Expected response                                | Implemented (Y/N) |
-|---------|----------------------------------------------------|------------------------------------------|--------------------------------------------------|-------------------|
-| 1       | Executes query with explicit sender account ID     | senderAccountId=<OPERATOR_ID>            | Query succeeds with ABI-decoded sender address   | Y                 |
-| 2       | Executes query without explicit sender account ID  |                                          | Query succeeds with ABI-decoded default sender address | Y           |
+| Test no | Name                                              | Input                         | Expected response                                                              | Implemented (Y/N) |
+|---------|---------------------------------------------------|-------------------------------|--------------------------------------------------------------------------------|-------------------|
+| 1       | Executes query with explicit sender account ID    | senderAccountId=<OPERATOR_ID> | Query succeeds with ABI-decoded sender address                                 | N                 |
+| 2       | Executes query without explicit sender account ID |                               | Query succeeds and ABI-decoded sender address matches the operator EVM address | Y                 |
 
 ### **Contract ID Field:**
 

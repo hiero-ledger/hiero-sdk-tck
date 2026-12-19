@@ -1,5 +1,5 @@
 import { assert, expect } from "chai";
-import { ContractFunctionParameters } from "@hashgraph/sdk";
+import { AccountId, ContractFunctionParameters } from "@hashgraph/sdk";
 import { JSONRPCRequest } from "@services/Client";
 import { setOperator } from "@helpers/setup-tests";
 import { AbiCoder } from "ethers";
@@ -1048,6 +1048,14 @@ describe("ContractCallQuery", function () {
     });
 
     it("(#2) Executes query without explicit sender account ID", async function () {
+      const operatorAccountId = process.env.OPERATOR_ACCOUNT_ID;
+      expect(operatorAccountId, "OPERATOR_ACCOUNT_ID must be set").to.be.a(
+        "string",
+      ).and.not.be.empty;
+      const expectedSenderAddress = `0x${AccountId.fromString(
+        operatorAccountId as string,
+      ).toEvmAddress()}`.toLowerCase();
+
       const response = await performContractCallQuery(
         this,
         contractId,
@@ -1058,10 +1066,11 @@ describe("ContractCallQuery", function () {
       const result = abiCoder.decode(
         ["address"],
         getContractCallResultHex(response),
-      )[0];
+      )[0] as string;
       expect(response).to.not.be.null;
       expect(result).to.not.be.null;
       expect(result).to.match(/^0x[a-fA-F0-9]{40}$/);
+      expect(result.toLowerCase()).to.equal(expectedSenderAddress);
     });
   });
 
