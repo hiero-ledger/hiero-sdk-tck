@@ -63,20 +63,20 @@ with language-specific encoders or calculate expected hashes with the adapter.
 Its reference calculator uses Python's standard-library SHA-384 over original
 wire slices. Synthetic signature bytes exercise extraction, not verification.
 
-| Test | Given | When | Then |
-| --- | --- | --- | --- |
-| Single | One body | Read hash twice | Both equal the fixed double-SHA-384 expected digest. |
-| Nodes | Multiple prepared nodes | Read hash | Every node is included; reversing the first node order changes the digest. |
-| Chunks | Multiple nodes and chunks | Change the final chunk | Digest changes and matches its fixed expected value. |
-| Import order | Chunk-major and node-major encodings of the same entries | Import and hash | Both return the same expected digest in canonical chunk-major order. |
-| Later node order | Later chunks list their nodes in another order | Import and hash | First chunk node order determines the expected digest. |
-| Chunk order | Complete chunk groups reversed | Import and hash | The changed first-appearance order changes the digest. |
-| Outer signatures | Same body with different outer signature maps | Hash | Digest is unchanged. |
-| Child signatures | Same batch child bodies with different child signatures and envelope flags, including differences in only one outer-node entry | Hash | Digest is unchanged. |
-| Batch content | Child body/order/count or outer content changed | Hash | Digest changes. |
-| Unknown body fields | Unknown outer or child-body fields | Hash | Original unknown field bytes contribute to expected digest. |
-| Layout rejection | Duplicate pair or missing node in a chunk | Import/hash | Local error, with no silent deduplication. |
-| Batch rejection | Unknown wrapper, repeated batch/body fields, absent child bodies, nested batch, empty batch or malformed wire | Import/hash | Local error, never a partial hash or crash. |
+| Test no | Name | Given | When | Then | Implemented (Y/N) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Single | One body | Read hash twice | Both equal the fixed double-SHA-384 expected digest. | N |
+| 2 | Nodes | Multiple prepared nodes | Read hash | Every node is included; reversing the first node order changes the digest. | N |
+| 3 | Chunks | Multiple nodes and chunks | Change the final chunk | Digest changes and matches its fixed expected value. | N |
+| 4 | Import order | Chunk-major and node-major encodings of the same entries | Import and hash | Both return the same expected digest in canonical chunk-major order. | N |
+| 5 | Later node order | Later chunks list their nodes in another order | Import and hash | First chunk node order determines the expected digest. | N |
+| 6 | Chunk order | Complete chunk groups reversed | Import and hash | The changed first-appearance order changes the digest. | N |
+| 7 | Outer signatures | Same body with different outer signature maps | Hash | Digest is unchanged. | N |
+| 8 | Child signatures | Same batch child bodies with different child signatures and envelope flags, including differences in only one outer-node entry | Hash | Digest is unchanged. | N |
+| 9 | Batch content | Child body/order/count or outer content changed | Hash | Digest changes. | N |
+| 10 | Unknown body fields | Unknown outer or child-body fields | Hash | Original unknown field bytes contribute to expected digest. | N |
+| 11 | Layout rejection | Duplicate pair or missing node in a chunk | Import/hash | Local error, with no silent deduplication. | N |
+| 12 | Batch rejection | Unknown wrapper, repeated batch/body fields, absent child bodies, nested batch, empty batch or malformed wire | Import/hash | Local error, never a partial hash or crash. | N |
 
 Repeated calls, reviewed re-freeze and body-edit guards, byte-preserving roundtrips, frozen-state errors, deferred signer
 callbacks, cursor preservation, post-hash signature addition and reviewed-node

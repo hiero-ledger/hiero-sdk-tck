@@ -13,7 +13,7 @@ Each test within the test specification is linked to one of the properties withi
 
 **Transaction properties:**
 
-https://docs.hedera.com/hedera/sdks-and-apis/sdks/consensus-service/submit-a-message
+https://docs.hedera.com/native/consensus/submit-message
 
 **TopicMessageSubmit protobufs:**
 
@@ -25,7 +25,7 @@ https://github.com/hashgraph/hedera-protobufs/blob/main/services/response_code.p
 
 **Mirror Node APIs:**
 
-https://docs.hedera.com/hedera/sdks-and-apis/rest-api
+https://docs.hedera.com/reference/rest-api
 
 ## JSON-RPC API Endpoint Documentation
 
@@ -85,6 +85,8 @@ The tests contained in this specification will assume that valid topics were alr
 | 7       | Submits a message without message content to a public topic      | topicId="<CREATED_PUBLIC_TOPIC_ID>"                                          | The message submission fails with an `INVALID_TOPIC_MESSAGE`                          | Y                 |
 | 8       | Submits a message with null bytes to a public topic              | topicId="<CREATED_PUBLIC_TOPIC_ID>", message="Test\0message"                 | The message submission succeeds and the message with null bytes is published.         | Y                 |
 | 9       | Submits a message with only whitespace to a public topic         | topicId="<CREATED_PUBLIC_TOPIC_ID>", message="   "                           | The message submission succeeds and the whitespace message is published.              | Y                 |
+
+**Note:** In test #2 the JS, Go and Java SDKs reject the empty message before submitting it, so no transaction reaches the network and the consensus node's `INVALID_TOPIC_MESSAGE` precheck does not apply. The request therefore fails with an SDK internal error (`-32603`), not a Hiero error (`-32001`).
 
 ### **MaxChunks:**
 
