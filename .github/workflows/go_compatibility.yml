@@ -17,7 +17,7 @@ on:
         type: string
         default: "0.91.0"
       consensus-node-version:
-        description: "The version of the consensus node to use (defaults to latest stable version tag if not specified):"
+        description: "The version of the consensus node to use (defaults to latest stable version with published Solo artifacts if not specified):"
         required: false
         type: string
       go-sdk-version:
@@ -45,7 +45,7 @@ on:
         type: string
         default: "0.91.0"
       consensus-node-version:
-        description: "The version of the consensus node to use"
+        description: "The version of the consensus node to use (defaults to the latest with Solo artifacts)"
         required: false
         type: string
       go-sdk-version:
@@ -74,7 +74,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - name: Harden Runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -113,10 +113,10 @@ jobs:
             sudo apt-get update
             sudo apt-get install -y --no-install-recommends gcc libc6-dev libc-dev
 
-      - name: Set up Go 1.24
+      - name: Set up Go for the selected SDK
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-            go-version: "1.24"
+            go-version-file: sdk-server/tck/go.mod
         id: go
 
       # Set up the node environment
@@ -153,20 +153,13 @@ jobs:
           cat sdk-server/tck/tck-server.log || echo "No server logs found"
           exit 1
 
-      # Get Latest Consensus Node Version
-      - name: Get Latest Consensus Node Version
+      - name: Select Published Consensus Node Version
         if: ${{ !inputs.consensus-node-version }}
         id: get-consensus-version
         run: |
-          # Fetch latest stable version (excludes RC, beta, alpha versions)
-          LATEST_TAG=$(git ls-remote --tags --refs https://github.com/hiero-ledger/hiero-consensus-node \
-            | awk '{print $2}' \
-            | sed 's|refs/tags/||' \
-            | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' \
-            | sort -V \
-            | tail -n1)
-          echo "Latest consensus node tag: $LATEST_TAG"
-          echo "tag=$LATEST_TAG" >> $GITHUB_OUTPUT
+          consensus_version=$(bash tck/scripts/action/select-consensus-version.sh)
+          echo "Latest available consensus node tag: $consensus_version"
+          echo "tag=$consensus_version" >> "$GITHUB_OUTPUT"
 
       # Prepare Hiero Solo
       - name: Prepare Hiero Solo
@@ -175,7 +168,8 @@ jobs:
         with:
           installMirrorNode: true
           soloVersion: ${{ inputs.solo-version || '0.91.0' }}
-          mirrorNodeVersion: v0.138.0
+          # v0.148.0+ returns high_volume (HIP-1313) on /api/v1/transactions
+          mirrorNodeVersion: v0.153.0
           hieroVersion: ${{ inputs.consensus-node-version || steps.get-consensus-version.outputs.tag }}
           # Since 0.20.0 the action defaults to 38081 and 35211; the TCK expects 5551 and 50211
           mirrorNodePortRest: "5551"
