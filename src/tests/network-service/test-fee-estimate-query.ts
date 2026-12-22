@@ -47,14 +47,19 @@ const expectEstimateShape = (response: any) => {
   expectComponentShape(response.serviceFee);
 };
 
-const expectChunkedEstimate = (single: any, chunked: any) => {
+const expectChunkedEstimate = (single: any, chunked: any, chunks: number) => {
   expectEstimateShape(single);
   expectEstimateShape(chunked);
 
   const nodeTotal = componentTotal(chunked.nodeFee);
+  // Each chunk carries the same payload size and signers as the control.
+  // Allow extra overhead for chunk metadata. Compare the full node component
+  // because SDKs can fold the extras into the aggregate base.
+  const minimum = componentTotal(single.nodeFee) * BigInt(chunks);
+  assert.isTrue(minimum > 0n, "Expected a positive single-chunk node fee");
   assert.isTrue(
-    nodeTotal > componentTotal(single.nodeFee),
-    "Expected a higher node fee for multiple chunks",
+    nodeTotal >= minimum,
+    `Expected node fees for all ${chunks} chunks`,
   );
 
   const networkTotal = nodeTotal * BigInt(chunked.networkFee.multiplier);
@@ -63,6 +68,15 @@ const expectChunkedEstimate = (single: any, chunked: any) => {
     BigInt(chunked.total),
     nodeTotal + networkTotal + componentTotal(chunked.serviceFee),
   );
+};
+
+const expectInputError = (error: any, field: RegExp, reason: RegExp) => {
+  expect(error.code).to.equal(ErrorStatusCodes.INTERNAL_ERROR);
+  const message = [error.message, error.data?.message]
+    .filter(Boolean)
+    .join(" ");
+  expect(message).to.match(field);
+  expect(message).to.match(reason);
 };
 
 // Missing implementations must fail this suite instead of appearing green as pending.
@@ -186,7 +200,18 @@ describe("FeeEstimateQuery", function () {
       });
 
       expectEstimateShape(defaultResponse);
-      expect(defaultResponse.total).to.equal(intrinsicResponse.total);
+      expectEstimateShape(intrinsicResponse);
+      for (const field of [
+        "highVolumeMultiplier",
+        "networkFee",
+        "nodeFee",
+        "serviceFee",
+        "total",
+      ]) {
+        expect(defaultResponse[field], field).to.deep.equal(
+          intrinsicResponse[field],
+        );
+      }
     });
 
     it("(#4) Invalid mode string", async function () {
@@ -197,7 +222,7 @@ describe("FeeEstimateQuery", function () {
           transactionParams: validTransferParams(),
         });
       } catch (error: any) {
-        expect(error.code).to.equal(ErrorStatusCodes.INTERNAL_ERROR);
+        expectInputError(error, /mode/i, /invalid|unsupported|must be/i);
         return;
       }
       assert.fail("Should throw an error for invalid mode");
@@ -220,9 +245,7 @@ describe("FeeEstimateQuery", function () {
       // state-dependent costs. Allow a small downward variance.
       const stateTotal = BigInt(stateResponse.total);
       const intrinsicTotal = BigInt(intrinsicResponse.total);
-      const lowerBound = (intrinsicTotal * 9n) / 10n;
-
-      expect(stateTotal >= lowerBound).to.equal(true);
+      expect(stateTotal * 10n >= intrinsicTotal * 9n).to.equal(true);
     });
 
     it("(#6) Estimate fees for TokenCreate", async function () {
@@ -335,8 +358,9 @@ describe("FeeEstimateQuery", function () {
         });
 
       const single = await estimateAppend(chunk, 1);
-      const chunked = await estimateAppend(chunk.repeat(5), 5);
-      expectChunkedEstimate(single, chunked);
+      const chunks = 5;
+      const chunked = await estimateAppend(chunk.repeat(chunks), chunks);
+      expectChunkedEstimate(single, chunked, chunks);
     });
 
     it("(#12) Aggregate fees for TopicMessageSubmit with single chunk", async function () {
@@ -378,8 +402,9 @@ describe("FeeEstimateQuery", function () {
         });
 
       const single = await estimateMessage(chunk, 1);
-      const chunked = await estimateMessage(chunk.repeat(8), 8);
-      expectChunkedEstimate(single, chunked);
+      const chunks = 8;
+      const chunked = await estimateMessage(chunk.repeat(chunks), chunks);
+      expectChunkedEstimate(single, chunked, chunks);
     });
 
     it("(#14) Missing transactionType", async function () {
@@ -389,7 +414,11 @@ describe("FeeEstimateQuery", function () {
           transactionParams: validTransferParams(),
         });
       } catch (error: any) {
-        expect(error.code).to.equal(ErrorStatusCodes.INTERNAL_ERROR);
+        expectInputError(
+          error,
+          /transaction[ _-]?type/i,
+          /missing|requir|must (be|provide)/i,
+        );
         return;
       }
       assert.fail("Should throw an error when transactionType is missing");
@@ -403,7 +432,11 @@ describe("FeeEstimateQuery", function () {
           transactionParams: {},
         });
       } catch (error: any) {
-        expect(error.code).to.equal(ErrorStatusCodes.INTERNAL_ERROR);
+        expectInputError(
+          error,
+          /transaction[ _-]?type|UnknownTx/i,
+          /unsupported|unknown transaction|not supported/i,
+        );
         return;
       }
       assert.fail("Should throw an error for unsupported transactionType");
@@ -477,7 +510,7 @@ describe("FeeEstimateQuery", function () {
           highVolumeThrottle: 99999,
         });
       } catch (error: any) {
-        expect(error.code).to.equal(ErrorStatusCodes.INTERNAL_ERROR);
+        expectInputError(error, /throttle/i, /range|between|10000|exceed/i);
         return;
       }
       assert.fail("Should throw an error for out-of-range highVolumeThrottle");

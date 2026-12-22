@@ -77,7 +77,7 @@ const estimate = {
   total: "3",
 };
 
-test("chunked estimates must include more than the first chunk", async () => {
+test("chunked estimates must cover every requested chunk", async () => {
   for (const [number, transactionType, payloadField, chunkCount] of [
     [11, "FileAppend", "contents", 5],
     [13, "TopicMessageSubmit", "message", 8],
@@ -102,7 +102,19 @@ test("chunked estimates must include more than the first chunk", async () => {
     };
 
     const { suite: firstChunkOnly } = loadChunkTest(estimate);
-    await assert.rejects(firstChunkOnly.run(number), /multiple chunks/);
+    await assert.rejects(
+      firstChunkOnly.run(number),
+      /Expected node fees for all/,
+    );
+
+    const { suite: partial } = loadChunkTest({
+      ...estimate,
+      networkFee: { multiplier: 1, subtotal: "2" },
+      nodeFee: { base: "2", extras: [] },
+      serviceFee: { base: "2", extras: [] },
+      total: "6",
+    });
+    await assert.rejects(partial.run(number), /Expected node fees for all/);
 
     const { suite, estimates } = loadChunkTest({
       ...estimate,
@@ -124,11 +136,66 @@ test("malformed transactions must fail even when the server returns an estimate"
   await assert.rejects(suite.run(16), /Should throw an error/);
 });
 
-test("negative cases require the JSON-RPC error code", async () => {
-  for (const number of [4, 14, 15, 16, 20]) {
-    await loadSuite(async () => {
-      throw { code: -32603 };
-    }).run(number);
+test("default mode must match the complete intrinsic breakdown", async () => {
+  await loadSuite(async () => estimate).run(3);
+  const changed = {
+    ...estimate,
+    nodeFee: { base: "2", extras: [] },
+    serviceFee: { base: "0", extras: [] },
+  };
+  await assert.rejects(
+    loadSuite(async (_, __, params) => (params.mode ? estimate : changed)).run(
+      3,
+    ),
+    /nodeFee/,
+  );
+});
+
+test("STATE comparison keeps fractional thresholds exact", async () => {
+  const compare = (state) =>
+    loadSuite(async (_, __, params) => ({
+      ...estimate,
+      total: params.mode === "STATE" ? state : "15",
+    })).run(5);
+  await assert.rejects(compare("13"), /expected false to equal true/);
+  await compare("14");
+});
+
+test("negative cases require the expected code and input-specific reason", async () => {
+  for (const [number, message] of [
+    [4, "Invalid FeeEstimateQuery mode: INVALID"],
+    [14, "executeFeeEstimateQuery requires a transactionType parameter"],
+    [15, "Unsupported transactionType for FeeEstimateQuery: UnknownTx"],
+    [16, "Internal error"],
+    [
+      20,
+      "Invalid highVolumeThrottle: 99999. Must be an integer in [0, 10000].",
+    ],
+  ]) {
+    for (const error of [
+      { message },
+      { message: "Internal error", data: { message } },
+    ]) {
+      await loadSuite(async () => {
+        throw { code: -32603, ...error };
+      }).run(number);
+    }
+    if (number !== 16) {
+      await assert.rejects(
+        loadSuite(async () => {
+          throw {
+            code: -32603,
+            data: {
+              message:
+                number === 15
+                  ? "Mirror unavailable for UnknownTx"
+                  : "Mirror unavailable",
+            },
+          };
+        }).run(number),
+        /to match/,
+      );
+    }
     await assert.rejects(
       loadSuite(async () => {
         throw { code: -32001 };
