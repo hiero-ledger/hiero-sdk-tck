@@ -9,6 +9,7 @@ import {
   generateEd25519PrivateKey,
   generateEd25519PublicKey,
   generateKeyList,
+  hasScheduleSignaturePrefix,
 } from "@helpers/key";
 
 import { ErrorStatusCodes } from "@enums/error-status-codes";
@@ -164,8 +165,9 @@ describe("ScheduleSignTransaction", function () {
         await mirrorNodeClient.getScheduleData(scheduleId);
       expect(mirrorScheduleData).to.not.be.null;
 
-      const hasSignature = mirrorScheduleData.signatures?.some(
-        (sig: any) => sig.public_key === signerPublicKey,
+      const hasSignature = hasScheduleSignaturePrefix(
+        mirrorScheduleData.signatures,
+        signerPublicKey,
       );
       expect(hasSignature).to.be.false;
     });
@@ -630,6 +632,7 @@ describe("ScheduleSignTransaction", function () {
       const { scheduleId } = await createScheduleForSigning(this);
 
       const privateKey = await generateEd25519PrivateKey(this);
+      const publicKey = await generateEd25519PublicKey(this, privateKey);
 
       try {
         await JSONRPCRequest(this, "signSchedule", {
@@ -640,7 +643,7 @@ describe("ScheduleSignTransaction", function () {
         });
       } catch (err: any) {
         expect(err.data.status).to.equal("NO_NEW_VALID_SIGNATURES");
-        await verifySignatureNotAdded(scheduleId, privateKey);
+        await verifySignatureNotAdded(scheduleId, publicKey);
         return;
       }
       assert.fail("Should throw an error");
