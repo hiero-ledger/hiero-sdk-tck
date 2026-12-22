@@ -45,18 +45,20 @@ The SDK adapter maps a payment-cap rejection to JSON-RPC `-32603`. Check the err
 
 ## Test cases
 
+Implementation refers to the [synthetic adapter run](index.md).
+
 | Case | Name | Input | Expected response | Implemented (Y/N) |
 | --- | --- | --- | --- | --- |
-| H01 | Free ledger configuration | Cost 0, proof `090a0b0c` | Exact configuration and proof, including both uint64 limits. No nonzero payment. | N |
-| H02 | Empty configuration proof | Cost 0, empty proof | Configuration with `configurationStateProof: ""`. | N |
-| H03 | Automatically paid configuration | Cost 10 | Cost request, then answer request with a signed payment covering the returned cost. Exact result. | N |
-| H04 | Explicitly paid configuration | `queryPayment: "7"` | Answer request with a signed payment of 7 tinybars. Exact result. | N |
-| H05 | Configuration payment cap | Cost 10, `maxQueryPayment: "5"` | Payment-cap error after the cost request. | N |
-| H06 | Free endpoint manifest | Cost 0, default recovery flag | Exact version, IPv4 and IPv6 endpoints, and proof. Recovery flag false or absent. No nonzero payment. | N |
-| H07 | Recovery with an empty manifest proof | Cost 0, recovery flag true, empty proof | Recovery flag true on the answer request. Result has `manifestStateProof: ""`. | N |
-| H08 | Automatically paid manifest | Cost 10 | Cost request, then answer request with a signed payment covering the returned cost. Exact result. | N |
-| H09 | Explicitly paid manifest | `queryPayment: "7"` | Answer request with a signed payment of 7 tinybars. Exact result. | N |
-| H10 | Manifest payment cap | Cost 10, `maxQueryPayment: "5"` | Payment-cap error after the cost request. | N |
+| H01 | Free ledger configuration | Cost 0, proof `090a0b0c` | Exact configuration and proof, including both uint64 limits. No nonzero payment. | Y |
+| H02 | Empty configuration proof | Cost 0, empty proof | Configuration with `configurationStateProof: ""`. | Y |
+| H03 | Automatically paid configuration | Cost 10 | Cost request, then answer request with a signed payment covering the returned cost. Exact result. | Y |
+| H04 | Explicitly paid configuration | `queryPayment: "7"` | Answer request with a signed payment of 7 tinybars. Exact result. | Y |
+| H05 | Configuration payment cap | Cost 10, `maxQueryPayment: "5"` | Payment-cap error after the cost request. | Y |
+| H06 | Free endpoint manifest | Cost 0, default recovery flag | Exact version, IPv4 and IPv6 endpoints, and proof. Recovery flag false or absent. No nonzero payment. | Y |
+| H07 | Recovery with an empty manifest proof | Cost 0, recovery flag true, empty proof | Recovery flag true on the answer request. Result has `manifestStateProof: ""`. | Y |
+| H08 | Automatically paid manifest | Cost 10 | Cost request, then answer request with a signed payment covering the returned cost. Exact result. | Y |
+| H09 | Explicitly paid manifest | `queryPayment: "7"` | Answer request with a signed payment of 7 tinybars. Exact result. | Y |
+| H10 | Manifest payment cap | Cost 10, `maxQueryPayment: "5"` | Payment-cap error after the cost request. | Y |
 
 ## Fixture
 
