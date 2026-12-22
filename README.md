@@ -10,6 +10,10 @@ It will encompass tests that validate the implementation of consensus node softw
 
 Check out all our test specifications at [our website](https://hiero-ledger.github.io/hiero-sdk-tck/) for a better viewing experience!
 
+## CLPR query compatibility
+
+Run the [shared CLPR cases](docs/test-specifications/clpr-service/index.md) against local SDK checkouts without a live ledger. This opt-in command uses the SDKs' native JSON-RPC adapter tests.
+
 ## Setup
 
 First you need to clone the repository
