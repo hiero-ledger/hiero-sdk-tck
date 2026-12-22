@@ -34,7 +34,7 @@ https://docs.hedera.com/reference/rest-api
 
 ### Method Name
 
-`contractGetBytecode`
+`contractByteCodeQuery`
 
 ### Input Parameters
 

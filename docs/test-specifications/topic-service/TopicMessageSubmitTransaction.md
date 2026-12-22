@@ -86,6 +86,8 @@ The tests contained in this specification will assume that valid topics were alr
 | 8       | Submits a message with null bytes to a public topic              | topicId="<CREATED_PUBLIC_TOPIC_ID>", message="Test\0message"                 | The message submission succeeds and the message with null bytes is published.         | Y                 |
 | 9       | Submits a message with only whitespace to a public topic         | topicId="<CREATED_PUBLIC_TOPIC_ID>", message="   "                           | The message submission succeeds and the whitespace message is published.              | Y                 |
 
+**Note:** In test #2 the JS, Go and Java SDKs reject the empty message before submitting it, so no transaction reaches the network and the consensus node's `INVALID_TOPIC_MESSAGE` precheck does not apply. The request therefore fails with an SDK internal error (`-32603`), not a Hiero error (`-32001`).
+
 ### **MaxChunks:**
 
 - Maximum number of chunks allowed for this transaction.
