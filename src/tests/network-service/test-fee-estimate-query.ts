@@ -80,14 +80,23 @@ const expectInputError = (error: any, field: RegExp, reason: RegExp) => {
 };
 
 // Missing implementations must fail this suite instead of appearing green as pending.
-const requestFeeEstimate = (context: Mocha.Context, params: object) => {
+const requestFeeEstimate = (
+  context: Mocha.Context,
+  params: object,
+  signal?: AbortSignal,
+) => {
   const requiredContext = Object.create(context);
   requiredContext.skip = () => {
     throw Object.assign(new Error("executeFeeEstimateQuery is required"), {
       code: -32601,
     });
   };
-  return JSONRPCRequest(requiredContext, "executeFeeEstimateQuery", params);
+  return JSONRPCRequest(
+    requiredContext,
+    "executeFeeEstimateQuery",
+    params,
+    signal,
+  );
 };
 
 /**
@@ -100,45 +109,57 @@ describe("FeeEstimateQuery", function () {
     // The mirror's rest-java rebuilds its fee calculator 10 minutes after it
     // starts, and this suite can start about a minute after it. 12 minutes of
     // probing covers that boot gap; 10 minutes ended right at the refresh.
-    const probeAttempts = 144;
     this.timeout(780000);
+    // Share one deadline across setup, in-flight HTTP requests and retry delays.
+    const signal = AbortSignal.timeout(720000);
     await setOperator(
       this,
       process.env.OPERATOR_ACCOUNT_ID as string,
       process.env.OPERATOR_ACCOUNT_PRIVATE_KEY as string,
-      // Solo exposes POST /network/fees on rest-java, separate from balances.
       process.env.MIRROR_NODE_REST_JAVA_URL,
+      signal,
     );
-    const probe = () =>
-      requestFeeEstimate(this, {
-        mode: "INTRINSIC",
-        transactionType: "TransferCrypto",
-        transactionParams: validTransferParams(),
-      });
-    for (let attempt = 0; attempt < probeAttempts; attempt++) {
+    let lastStartupError;
+    while (!signal.aborted) {
       try {
-        await probe();
+        await requestFeeEstimate(
+          this,
+          {
+            mode: "INTRINSIC",
+            transactionType: "TransferCrypto",
+            transactionParams: validTransferParams(),
+          },
+          signal,
+        );
         return;
       } catch (error: any) {
-        // Retry only the fresh mirror's missing genesis fee schedule, on every attempt.
+        if (signal.aborted && lastStartupError) {
+          break;
+        }
+        // Mocha prints only message, so preserve the server's diagnostic.
+        const reason = error.data?.message ?? error.message;
+        if (error.data?.message) {
+          error.message = error.message
+            ? `${error.message}: ${reason}`
+            : reason;
+        }
         if (
-          attempt === probeAttempts - 1 ||
           error.code !== ErrorStatusCodes.INTERNAL_ERROR ||
-          !/Unknown transaction type/i.test(
-            error.data?.message ?? error.message,
-          )
+          !/Unknown transaction type/i.test(reason)
         ) {
-          // Mocha prints only `message`; the server's reason is in `data.message`.
-          if (error.data?.message) {
-            error.message = error.message
-              ? `${error.message}: ${error.data.message}`
-              : error.data.message;
-          }
           throw error;
         }
-        await delay(5000);
+        lastStartupError = error;
+      }
+      try {
+        await delay(5000, undefined, { signal });
+      } catch (error) {
+        if (!signal.aborted) {
+          throw error;
+        }
       }
     }
+    throw lastStartupError ?? signal.reason;
   });
 
   after(async function () {

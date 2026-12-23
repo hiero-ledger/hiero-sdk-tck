@@ -5,7 +5,7 @@ const { join } = require("node:path");
 const { runInNewContext } = require("node:vm");
 const ts = require("typescript");
 
-function loadSuite(request) {
+function loadSuite(request, controller = new AbortController()) {
   const tests = new Map();
   const retries = [];
   let before;
@@ -47,6 +47,12 @@ function loadSuite(request) {
   }).outputText;
   runInNewContext(compiled, {
     exports: {},
+    AbortSignal: {
+      timeout(ms) {
+        assert.equal(ms, 720000);
+        return controller.signal;
+      },
+    },
     process,
     require(name) {
       assert.ok(Object.hasOwn(stubs, name), `Unexpected dependency: ${name}`);
@@ -256,21 +262,22 @@ test("a different error after the startup race stops readiness immediately", asy
   }
 });
 
-test("the startup race exhausts its bounded attempt budget", async () => {
-  let attempts = 0;
+test("the shared deadline cancels a slow probe and preserves the last startup reason", async () => {
+  const controller = new AbortController();
   const failure = {
     code: -32603,
     message: "Internal error",
     data: { message: "Unknown transaction type" },
   };
-  const suite = loadSuite(async () => {
-    attempts++;
-    throw failure;
-  });
+  let attempts = 0;
+  const suite = loadSuite(async (_context, _method, _params, signal) => {
+    assert.equal(signal, controller.signal);
+    if (++attempts === 1) throw failure;
+    controller.abort();
+    throw new Error("canceled");
+  }, controller);
   await assert.rejects(suite.prepare(), (error) => error === failure);
-  // Mocha prints only `message`, so it must carry the server's reason.
   assert.equal(failure.message, "Internal error: Unknown transaction type");
-  assert.equal(attempts, 144);
-  assert.equal(suite.retries.length, 143);
-  assert.ok(suite.retries.every((delay) => delay === 5000));
+  assert.equal(attempts, 2);
+  assert.deepEqual(suite.retries, [5000]);
 });

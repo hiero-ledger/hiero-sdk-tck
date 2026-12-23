@@ -62,13 +62,14 @@ export const getOrCreateSessionId = (mochaTestContext: any): string => {
 
 // JSONRPCClient needs to know how to send a JSON-RPC request.
 // Tell it by passing a function to its constructor. The function must take a JSON-RPC request and send it.
-const JSONRPClient = new JSONRPCClient(
-  async (jsonRPCRequest): Promise<void> => {
+const JSONRPClient = new JSONRPCClient<AbortSignal | undefined>(
+  async (jsonRPCRequest, signal): Promise<void> => {
     try {
       const response = await axios.post(
         process.env.JSON_RPC_SERVER_URL ?? "http://localhost:8544",
         jsonRPCRequest,
         {
+          signal,
           headers: {
             "Content-Type": "application/json",
           },
@@ -100,6 +101,7 @@ export const JSONRPCRequest = async (
   mochaTestContext: any,
   method: string,
   params?: any,
+  signal?: AbortSignal,
 ) => {
   // Get or create a session ID for this test context
   const sessionId = getOrCreateSessionId(mochaTestContext);
@@ -116,7 +118,10 @@ export const JSONRPCRequest = async (
     params: paramsWithSession,
   };
 
-  const jsonRPCResponse = await JSONRPClient.requestAdvanced(jsonRPCRequest);
+  const jsonRPCResponse = await JSONRPClient.requestAdvanced(
+    jsonRPCRequest,
+    signal,
+  );
   if (jsonRPCResponse.error) {
     if (mochaTestContext && jsonRPCResponse.error.code === -32601) {
       console.warn("Method", method, "not found.");
