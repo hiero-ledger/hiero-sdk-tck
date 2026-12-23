@@ -4,6 +4,7 @@ export const setOperator = async (
   mochaTestContext: any,
   accountId: string,
   privateKey: string,
+  mirrorRestUrl = process.env.MIRROR_NODE_REST_URL,
 ) => {
   // creates or reuses a client for this session with the provided operator
   await JSONRPCRequest(mochaTestContext, "setup", {
@@ -14,8 +15,8 @@ export const setOperator = async (
     mirrorNetworkIp: process.env.MIRROR_NETWORK,
     // The JS adapter expects the full REST base path, separate from mirror gRPC.
     ...(process.env.TCK_SETUP_MIRROR_REST === "true" &&
-      process.env.MIRROR_NODE_REST_URL && {
-        mirrorNodeRestUrl: `${process.env.MIRROR_NODE_REST_URL.replace(/\/+$/, "")}/api/v1`,
+      mirrorRestUrl && {
+        mirrorNodeRestUrl: `${mirrorRestUrl.replace(/\/+$/, "")}/api/v1`,
       }),
   });
 };

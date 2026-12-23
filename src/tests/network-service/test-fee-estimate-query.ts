@@ -106,6 +106,8 @@ describe("FeeEstimateQuery", function () {
       this,
       process.env.OPERATOR_ACCOUNT_ID as string,
       process.env.OPERATOR_ACCOUNT_PRIVATE_KEY as string,
+      // Solo exposes POST /network/fees on rest-java, separate from balances.
+      process.env.MIRROR_NODE_REST_JAVA_URL,
     );
     const probe = () =>
       requestFeeEstimate(this, {
