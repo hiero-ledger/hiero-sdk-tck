@@ -15,8 +15,8 @@ test("setup sends the mirror REST base only when enabled and keeps gRPC separate
   };
   delete process.env.TCK_SETUP_MIRROR_REST;
   const rpc = t.mock.method(client, "JSONRPCRequest", async () => {});
-  const setup = async () => {
-    await setOperator({}, "0.0.2", "test-key");
+  const setup = async (restUrl) => {
+    await setOperator({}, "0.0.2", "test-key", restUrl);
     return rpc.mock.calls.at(-1).arguments[2];
   };
 
@@ -24,7 +24,14 @@ test("setup sends the mirror REST base only when enabled and keeps gRPC separate
   assert.equal(defaultParams.mirrorNetworkIp, "127.0.0.1:5600");
   assert.ok(!("mirrorNodeRestUrl" in defaultParams));
 
+  const javaRest = "http://127.0.0.1:8084/";
+  assert.deepEqual(await setup(javaRest), defaultParams);
+
   process.env.TCK_SETUP_MIRROR_REST = "true";
+  assert.deepEqual(await setup(javaRest), {
+    ...defaultParams,
+    mirrorNodeRestUrl: "http://127.0.0.1:8084/api/v1",
+  });
   assert.deepEqual(await setup(), {
     ...defaultParams,
     mirrorNodeRestUrl: "http://127.0.0.1:5551/api/v1",
