@@ -46,21 +46,23 @@ An empty collection from HTTP 200 returns JSON-RPC `-32001` with the correspondi
 
 ## Test cases
 
+Implementation refers to the [synthetic adapter run](index.md).
+
 | Case | Name | Input or scripted reply | Expected response | Implemented (Y/N) |
 | --- | --- | --- | --- | --- |
-| M01 | Known Channel | One matching Channel | Exact result, including large counters and the timestamp range's start. | N |
-| M02 | Active Connector | One matching Connector with `deleted: false` | Exact result, including stake and complete admin key bytes. | N |
-| M03 | Empty Channel bytes and nullable verifier contract | Matching Channel with a null verifier contract ID and `0x` for both verifier fingerprint and trust anchor ID | The contract ID stays null and the byte fields become empty hex strings. | N |
-| M04 | Nullable Connector contract | Matching active Connector with null contract ID | Null contract ID preserved in the result. | N |
-| M05 | Missing Channel ID | Omit `channelId` in Channel query | JSON-RPC error with no HTTP request. | N |
-| M06 | Malformed Channel ID | Use `channelId: "11"` in Channel query | JSON-RPC error with no HTTP request. | N |
-| M07 | Missing Connector ID | Supply only `channelId` in Connector query | JSON-RPC error with no HTTP request. | N |
-| M08 | Malformed Connector ID | Supply `connectorId: "zz"` in Connector query | JSON-RPC error with no HTTP request. | N |
-| M09 | Channel absent | HTTP 200 with empty `channels` | Error status `CLPR_CHANNEL_NOT_FOUND`. | N |
-| M10 | Active Connector absent | HTTP 200 with empty `connectors` | Error status `CLPR_CONNECTOR_NOT_FOUND`. | N |
-| M11 | Channel route unavailable | HTTP 404 | HTTP failure mapped to `-32603`. | N |
-| M12 | Connector route unavailable | HTTP 404 | HTTP failure mapped to `-32603`. | N |
-| M13 | Deleted Connector | One matching Connector with `deleted: true` | Error status `CLPR_CONNECTOR_NOT_FOUND`. | N |
+| M01 | Known Channel | One matching Channel | Exact result, including large counters and the timestamp range's start. | Y |
+| M02 | Active Connector | One matching Connector with `deleted: false` | Exact result, including stake and complete admin key bytes. | Y |
+| M03 | Empty Channel bytes and nullable verifier contract | Matching Channel with a null verifier contract ID and `0x` for both verifier fingerprint and trust anchor ID | The contract ID stays null and the byte fields become empty hex strings. | Y |
+| M04 | Nullable Connector contract | Matching active Connector with null contract ID | Null contract ID preserved in the result. | Y |
+| M05 | Missing Channel ID | Omit `channelId` in Channel query | JSON-RPC error with no HTTP request. | Y |
+| M06 | Malformed Channel ID | Use `channelId: "11"` in Channel query | JSON-RPC error with no HTTP request. | Y |
+| M07 | Missing Connector ID | Supply only `channelId` in Connector query | JSON-RPC error with no HTTP request. | Y |
+| M08 | Malformed Connector ID | Supply `connectorId: "zz"` in Connector query | JSON-RPC error with no HTTP request. | Y |
+| M09 | Channel absent | HTTP 200 with empty `channels` | Error status `CLPR_CHANNEL_NOT_FOUND`. | Y |
+| M10 | Active Connector absent | HTTP 200 with empty `connectors` | Error status `CLPR_CONNECTOR_NOT_FOUND`. | Y |
+| M11 | Channel route unavailable | HTTP 404 | HTTP failure mapped to `-32603`. | Y |
+| M12 | Connector route unavailable | HTTP 404 | HTTP failure mapped to `-32603`. | Y |
+| M13 | Deleted Connector | One matching Connector with `deleted: true` | Error status `CLPR_CONNECTOR_NOT_FOUND`. | Y |
 
 ## Fixture
 
