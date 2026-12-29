@@ -88,5 +88,9 @@ export const TEST_CONFIGURATIONS: Record<string, string> = {
   // Ethereum Tests
   EthereumTransaction: "src/tests/ethereum/test-ethereum-transaction.ts",
 
+  // Mirror Node Tests
+  MirrorNodeHttpTransport:
+    "src/tests/mirror-node/test-mirror-node-http-transport.ts",
+
   ALL: "src/tests/**/*.ts",
 };
