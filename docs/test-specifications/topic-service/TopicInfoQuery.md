@@ -73,7 +73,7 @@ https://docs.hedera.com/reference/rest-api
 | 1       | Query for the info of a valid topic               | topicId=\<VALID_TOPIC_ID\>  | The topic info query succeeds and returns all topic metadata                  | N                 |
 | 2       | Query for the info with no topic ID               |                           | The topic info query fails and returns error response `INVALID_TOPIC_ID`      | N                 |
 | 3       | Query for the info of a topic that doesn't exist  | topicId=1000000.0.0       | The topic info query fails and returns error response `INVALID_TOPIC_ID`      | N                 |
-| 4       | Query for the info of a deleted topic             | topicId=\<DELETED_TOPIC_ID\>| The topic info query succeeds and returns isDeleted=true                      | N                 |
+| 4       | Query for the info of a deleted topic             | topicId=\<DELETED_TOPIC_ID\>| The topic info query fails and returns error response `INVALID_TOPIC_ID`      | N                 |
 | 5       | Query with explicit maxQueryPayment                | topicId, maxQueryPayment=100000000                 | The topic info query succeeds with the specified max payment                  | N                 |
 | 6       | Query with explicit queryPayment                   | topicId, queryPayment=100000000                    | The topic info query succeeds with the specified exact payment                | N                 |
 | 7       | Verify topicId field is correctly returned         | topicId=\<VALID_TOPIC_ID\>  | Returns the correct topicId matching the query input                          | N                 |

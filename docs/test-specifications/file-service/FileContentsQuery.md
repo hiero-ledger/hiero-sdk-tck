@@ -57,7 +57,7 @@ https://github.com/hashgraph/hedera-protobufs/blob/main/services/response_code.p
 | 1       | Query for the contents of a valid file                  | fileId=\<VALID_FILE_ID\>                   | The file contents query succeeds and returns the file contents                  | Y                 |
 | 2       | Query for the contents with no file ID                 |                                          | The file contents query fails and returns error response `INVALID_FILE_ID`      | Y                 |
 | 3       | Query for the contents of a file that doesn't exist    | fileId=1000000.0.0                       | The file contents query fails and returns error response `INVALID_FILE_ID`      | Y                 |
-| 4       | Query for the contents of a deleted file                | fileId=\<DELETED_FILE_ID\>                 | The file contents query fails and returns error response `FILE_DELETED`         | Y                 |
+| 4       | Query for the contents of a deleted file                | fileId=\<DELETED_FILE_ID\>                 | The file contents query succeeds and returns an empty string for contents       | Y                 |
 | 5       | Query with explicit maxQueryPayment                     | fileId, maxQueryPayment=100000000        | The file contents query succeeds with the specified max payment                | Y                 |
 | 6       | Query with explicit queryPayment                        | fileId, queryPayment=100000000            | The file contents query succeeds with the specified exact payment              | Y                 |
 
