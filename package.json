@@ -47,7 +47,7 @@
     "mochawesome": "^8.1.1",
     "mochawesome-merge": "^5.1.1",
     "mochawesome-report-generator": "^6.2.0",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.3",
     "ts-node": "^10.9.2",
     "tsconfig-paths": "^4.2.0",
     "typescript": "^6.0.3"
