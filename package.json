@@ -41,7 +41,7 @@
     "@typescript-eslint/eslint-plugin": "^8.73.0",
     "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^10.15.0",
-    "eslint-config-prettier": "^10.1.8",
+    "eslint-config-prettier": "^10.2.0",
     "eslint-define-config": "^2.1.0",
     "eslint-plugin-prettier": "^5.5.7",
     "mochawesome": "^8.1.1",
